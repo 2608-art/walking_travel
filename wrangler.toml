@@ -1,0 +1,13 @@
+name = "onestep"
+main = "dist/server/index.js"
+compatibility_date = "2026-11-26"
+
+[assets]
+directory = "./dist/client"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "onestep-routes"
+database_id = "866a6a07-f854-4f70-ae06-46562ab349b7"
+migrations_dir = "drizzle"
