@@ -871,15 +871,28 @@
     if (state.mapLocked) { toast('검색 위치로 이동하려면 지도 고정을 해제해 주세요.'); return; }
     if (!navigator.onLine) { toast('위치 검색은 인터넷이 필요합니다.'); return; }
     try {
-      if (KAKAO_KEY && await loadKakao()) {
-        const places = new kakao.maps.services.Places();
-        const geocoder = new kakao.maps.services.Geocoder();
-        const find = (method) => new Promise((resolve) => method(q, (results, status) => resolve(status === kakao.maps.services.Status.OK ? results[0] : null)));
-        const hit = await find(places.keywordSearch.bind(places)) || await find(geocoder.addressSearch.bind(geocoder));
-        if (!hit) { toast('검색 결과를 찾지 못했습니다.'); return; }
-        const lat = Number(hit.y), lon = Number(hit.x);
-        state.map?.flyTo([lat, lon], 15);
-        toast('검색한 위치로 지도를 옮겼습니다.'); return;
+      if (KAKAO_KEY) {
+        try {
+          if (await loadKakao()) {
+            const places = new kakao.maps.services.Places();
+            const geocoder = new kakao.maps.services.Geocoder();
+            const find = (method) => new Promise((resolve) => method(q, (results, status) => resolve(status === kakao.maps.services.Status.OK ? results[0] : null)));
+            const hit = await find(places.keywordSearch.bind(places)) || await find(geocoder.addressSearch.bind(geocoder));
+            if (hit) {
+              state.map?.flyTo([Number(hit.y), Number(hit.x)], 15);
+              toast('검색한 위치로 지도를 옮겼습니다.'); return;
+            }
+          }
+        } catch {}
+      }
+      const api = await fetch('/api/place-search?q=' + encodeURIComponent(q), {cache:'no-store'});
+      if (api.ok) {
+        const data = await api.json();
+        const hit = data.results?.[0];
+        if (hit && Number.isFinite(Number(hit.lat)) && Number.isFinite(Number(hit.lon))) {
+          state.map?.flyTo([Number(hit.lat), Number(hit.lon)], 15);
+          toast('검색한 위치로 지도를 옮겼습니다.'); return;
+        }
       }
       const u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(q);
       const res = await fetch(u); const hits = await res.json();
