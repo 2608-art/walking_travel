@@ -806,7 +806,10 @@
     if (KAKAO_KEY && list.some((p) => !hasPin(p) && p.addressQuery)) loadKakao().then(() => {
       if (container === $('#map')) geocodeAddressPlaces(list, map, colors, container);
     }).catch(() => {});
-    if (!state.mapLocked && (state.categories.size || activeRegion.id==='gyeongju') && pinned.length) map.fitBounds(pinned.map(pinPoint), { padding: [25, 25], maxZoom: 14 });
+    const atInitialRegionCenter=Math.abs(state.mapCenter[0]-REGION_CENTER[0])<.0001&&Math.abs(state.mapCenter[1]-REGION_CENTER[1])<.0001;
+    if (!state.mapLocked && pinned.length && (state.categories.size || activeRegion.id==='gyeongju' || (activeRegion.id==='pohang'&&atInitialRegionCenter))) {
+      map.fitBounds(pinned.map(pinPoint), { padding: [25, 25], maxZoom: activeRegion.id==='pohang' ? 12 : 14 });
+    }
     map.on('moveend', () => { state.mapCenter = [map.getCenter().lat, map.getCenter().lng]; state.mapZoom = map.getZoom(); });
     setTimeout(() => map.invalidateSize(), 50);
     loadAccountLodgingPins(map, container);
