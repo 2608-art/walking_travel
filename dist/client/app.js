@@ -832,9 +832,6 @@
     });
     const count=$('#pin-count');
     if(count)count.textContent='장소 핀 '+listablePlacePinCount()+'곳 · 내 숙소 '+lodgings.length+'곳';
-    const atRegionCenter=Math.abs(state.mapCenter[0]-REGION_CENTER[0])<.0001 && Math.abs(state.mapCenter[1]-REGION_CENTER[1])<.0001;
-    if(!state.mapLocked && atRegionCenter && lodgings.length===1) map.setView([lodgings[0].lat,lodgings[0].lon],14);
-    else if(!state.mapLocked && atRegionCenter && lodgings.length>1) map.fitBounds(lodgings.map((place)=>[place.lat,place.lon]),{padding:[36,36],maxZoom:14});
   }
   function listablePlacePinCount() { return (state.places||[]).filter((place)=>hasPin(place)&&!place.hideMapPin).length; }
   async function loadAccountLodgingPins(map,container) {
@@ -853,28 +850,43 @@
   });
   async function geocodeAddressPlaces(list, map, colors, container) {
     const geocoder = new kakao.maps.services.Geocoder();
+    const cityName=activeRegion.id==='daejeon'?'대전광역시':activeRegion.name+'시';
+    const normalizeAddress=(value)=>String(value||'').replace(/(?:지하\s*)?\d+층/g,'').replace(/[^가-힣a-z0-9]/gi,'').toLocaleLowerCase();
     for (const p of list.filter((item) => !hasPin(item) && !item.hideMapPin && item.addressQuery)) {
       if (container !== $('#map')) return;
-      let hit = geocodeCache[p.addressQuery];
+      const rawAddress=String(p.locationText||p.addressQuery).split(',')[0].trim();
+      const addressQuery=normalizeAddress(rawAddress).includes(normalizeAddress(cityName)) ? rawAddress : cityName+' '+rawAddress;
+      const expected=normalizeAddress(addressQuery);
+      const cacheKey=p.id+'|'+addressQuery;
+      let hit = geocodeCache[cacheKey];
       if (!hit) {
-        hit = await new Promise((resolve) => geocoder.addressSearch(p.addressQuery, (results, status) =>
-          resolve(status === kakao.maps.services.Status.OK ? results[0] : null)));
+        const results = await new Promise((resolve) => geocoder.addressSearch(addressQuery, (items, status) =>
+          resolve(status === kakao.maps.services.Status.OK ? items : [])));
+        hit=results.find((item)=>normalizeAddress(item.road_address?.address_name||item.address_name).includes(expected));
+        if(!hit) {
+          const places=new kakao.maps.services.Places();
+          const matches=await new Promise((resolve)=>places.keywordSearch(p.addressQuery,(items,status)=>
+            resolve(status===kakao.maps.services.Status.OK?items:[])));
+          hit=matches.find((item)=>normalizeAddress(item.road_address_name||item.address_name).includes(expected));
+        }
+        if (container !== $('#map')) return;
         if (!hit) continue;
-        const expected = p.addressQuery.replace(new RegExp('^'+activeRegion.name+'시\\s*'), '').replace(/\s/g, '');
-        const returned = String(hit.road_address?.address_name || hit.address_name || '').replace(/\s/g, '');
-        if (!returned.includes(expected)) continue;
-        geocodeCache[p.addressQuery] = {x: hit.x, y: hit.y};
+        geocodeCache[cacheKey] = {x: hit.x, y: hit.y};
         save(STORAGE_GEOCODES, geocodeCache);
       }
       const lat = Number(hit.y), lon = Number(hit.x);
       if (!Number.isFinite(lat) || !Number.isFinite(lon) ||
-          Math.abs(lat - REGION_CENTER[0]) > .15 || Math.abs(lon - REGION_CENTER[1]) > .2) continue;
+          Math.abs(lat - REGION_CENTER[0]) > .45 || Math.abs(lon - REGION_CENTER[1]) > .65) continue;
       p.lat = lat; p.lon = lon; p.pinBasis = 'address';
       const marker = L.circleMarker([lat, lon], { radius: 7, weight: 2, color: '#fff', fillColor: colors[p.category] || '#123348', fillOpacity: .95 }).addTo(map);
       marker.bindTooltip(esc(p.name + ' · 건물 주소 위치')); marker.on('click', () => openMapQuickAdd(p));
       state.mapMarkers.set(p.id, marker);
+      document.querySelector(`[data-place="${CSS.escape(p.id)}"]`)?.setAttribute('aria-label',p.name+' 지도 위치 보기, 다시 누르면 설명 보기');
       if ($('#pin-count')) $('#pin-count').textContent = '장소 핀 ' + list.filter((place)=>hasPin(place)&&!place.hideMapPin).length + '곳 · 내 숙소 ' + localAccountLodgings().length + '곳';
     }
+    const visiblePins=list.filter((place)=>hasPin(place)&&!place.hideMapPin).map(pinPoint);
+    const stillAtRegionCenter=Math.abs(state.mapCenter[0]-REGION_CENTER[0])<.0001&&Math.abs(state.mapCenter[1]-REGION_CENTER[1])<.0001;
+    if(activeRegion.id==='pohang'&&!state.mapLocked&&stillAtRegionCenter&&visiblePins.length>1) map.fitBounds(visiblePins,{padding:[30,30],maxZoom:12});
   }
   function focusMapPlace(id) {
     if (state.mapFocusedPlace === id) { selectPlace(id); return; }
