@@ -104,7 +104,7 @@
   const dateAt = (base, minute) => { const d = new Date(base + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + Math.floor(minute / 1440)); return d.toISOString().slice(0, 10); };
   const weekday = (date) => new Date(date + 'T12:00:00Z').getUTCDay();
   const findByName = (name) => state.places.find((p) => p.name === name);
-  const getPlace = (id) => state.places.find((p) => p.id === id) || state.lodgings.find((p) => p.id === id);
+  const getPlace = (id) => state.places.find((p) => p.id === id) || state.lodgings.find((p) => p.id === id) || state.accountLodgings.find((p) => p.id === id);
   const isLodgingPoint = (place) => typeof place?.id === 'string' && place.id.startsWith('lodging-');
   const routePlace = (id, route=state.route?.results?.[state.route.selected]) => route?.routingPlaces?.find((p) => p.id === id) || getPlace(id);
   const coord = (p) => p && Number.isFinite(p.lat) && Number.isFinite(p.lon);
@@ -314,7 +314,7 @@
   function toast(message) { const el = $('#toast'); if (!el) return; el.textContent = message; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3600); }
   const storedPlans = load(STORAGE_SAVED, []);
   const state = {
-    places: [], lodgings: [], gyeongjuRoutes:null, view: initialView, region: activeRegion.id, destinationTab: requestedTab === 'themes' && activeRegion.id === 'gyeongju' ? 'themeDraft' : 'routes', themeCandidateMap:null, categories: new Set(), selected: null, mapDisplay:'map', mapLocked:false, homeMood:'all',
+    places: [], lodgings: [], accountLodgings: [], gyeongjuRoutes:null, view: initialView, region: activeRegion.id, destinationTab: requestedTab === 'themes' && activeRegion.id === 'gyeongju' ? 'themeDraft' : 'routes', themeCandidateMap:null, categories: new Set(), selected: null, mapDisplay:'map', mapLocked:false, homeMood:'all',
     mapCenter: REGION_CENTER, mapZoom: 13, map: null, mapProvider: null, mapLine: null, resultMap:null, planMap:null, planAudit:{key:'',status:'idle',legs:[],visitIssues:[]}, mapFocusedPlace:null, mapMarkers:new Map(), customMapPlaces:new Map(),
     draft: load(STORAGE_DRAFT, null) || { id: null, title: '나의 ' + activeRegion.name + ' 하루', date: today(), start: '09:00', end: '24:00', origin: null, theme:'balanced', mealTimes:[], solo:false, entries: {}, pending:[] },
     saved: load(STORAGE_SAVED, []),
@@ -741,7 +741,7 @@
       <div class="explore-topbar"><button class="round-control" id="region-back" aria-label="${esc(region.name)} 소개로">${uiIcon('back')}</button><h1>${esc(region.name)} 한 바퀴</h1><div class="view-switch" aria-label="탐색 방식"><button data-map-display="map" class="${state.mapDisplay==='map'?'active':''}" aria-pressed="${state.mapDisplay==='map'}">지도</button><button data-map-display="list" class="${state.mapDisplay==='list'?'active':''}" aria-pressed="${state.mapDisplay==='list'}">목록</button></div></div>
       <div class="explore-workspace"><div class="explore-search">${regionMapSearch(region)}<div class="filter-strip" aria-label="장소 유형 여러 개 선택 가능">${CATEGORIES.map(([id,label,emoji])=>{const active=id==='all'?!state.categories.size:state.categories.has(id);return `<button class="filter-chip ${active?'active':''}" data-category="${id}" aria-pressed="${active}"><span aria-hidden="true">${emoji}</span> ${label}</button>`+(id==='all'?`<button class="filter-chip ${showPlan?'active':''}" data-category="plan" aria-pressed="${showPlan}">🗓️ 시간표 장소</button>`:'');}).join('')}</div></div>
       ${regionMapFrame(region)}
-      <aside class="explore-sheet"><span class="sheet-handle" aria-hidden="true"></span><div class="explore-sheet-title"><div><span class="eyebrow">발걸음이 닿는 곳</span><h2>${esc(resultLabel==='전체'?region.name+'의 장소':resultLabel)} <small>${list.length}</small></h2></div><span class="small" id="pin-count">지도 핀 ${list.filter((place)=>hasPin(place)&&!place.hideMapPin).length}곳</span></div><div class="place-list">${list.length?list.map(p=>`<div class="place-row"><button type="button" class="place-row-main" data-place="${p.id}" aria-label="${esc(p.name)} ${hasPin(p)?'지도 위치 보기, 다시 누르면 설명 보기':'지도 위치 확인 중, 설명은 오른쪽 화살표'}">${placeVisual(p,true)}<span class="place-row-copy"><small class="place-row-category">${p.planMinute!=null?'직접 입력 · '+esc(hhmm(p.planMinute)):esc(categoryName(p.category))}</small><strong>${esc(p.name)}</strong><small>${esc(p.locationText||'위치 확인 필요')}</small>${p.planMinute!=null?'':reservationCardHtml(p)}</span></button><button type="button" class="place-row-open" data-open-map-place="${p.id}" aria-label="${esc(p.name)} ${p.planMinute!=null?'계획표에서 수정':'설명 보기'}"><span class="row-chevron" aria-hidden="true">›</span></button></div>`).join(''):'<p class="small">표시할 장소가 없습니다. 시간표 장소는 계획표에 장소를 넣으면 나타납니다.</p>'}</div><p class="map-evidence">지도 핀은 대표 위치예요. 실제 출입구는 방문 전 확인해 주세요.</p><div class="explore-actions"><button class="btn btn-outline" id="go-plan">${uiIcon('plan')} 직접 계획</button><button class="btn btn-primary" id="go-routes">${uiIcon('map')} 추천 루트</button></div></aside></div></section>`;
+      <aside class="explore-sheet"><span class="sheet-handle" aria-hidden="true"></span><div class="explore-sheet-title"><div><span class="eyebrow">발걸음이 닿는 곳</span><h2>${esc(resultLabel==='전체'?region.name+'의 장소':resultLabel)} <small>${list.length}</small></h2></div><span class="small" id="pin-count">장소 핀 ${list.filter((place)=>hasPin(place)&&!place.hideMapPin).length}곳 · 내 숙소 ${localAccountLodgings().length}곳</span></div><div class="place-list">${list.length?list.map(p=>`<div class="place-row"><button type="button" class="place-row-main" data-place="${p.id}" aria-label="${esc(p.name)} ${hasPin(p)?'지도 위치 보기, 다시 누르면 설명 보기':'지도 위치 확인 중, 설명은 오른쪽 화살표'}">${placeVisual(p,true)}<span class="place-row-copy"><small class="place-row-category">${p.planMinute!=null?'직접 입력 · '+esc(hhmm(p.planMinute)):esc(categoryName(p.category))}</small><strong>${esc(p.name)}</strong><small>${esc(p.locationText||'위치 확인 필요')}</small>${p.planMinute!=null?'':reservationCardHtml(p)}</span></button><button type="button" class="place-row-open" data-open-map-place="${p.id}" aria-label="${esc(p.name)} ${p.planMinute!=null?'계획표에서 수정':'설명 보기'}"><span class="row-chevron" aria-hidden="true">›</span></button></div>`).join(''):'<p class="small">표시할 장소가 없습니다. 지도에서 내 숙소 핀을 누르면 계획표 장소로 추가할 수 있어요.</p>'}</div><p class="map-evidence">장소 핀은 대표 위치예요. 내 숙소 핀은 현재 계정에 저장된 좌표를 표시해요. 핀을 누르면 계획표에 추가할 수 있습니다.</p><div class="explore-actions"><button class="btn btn-outline" id="go-plan">${uiIcon('plan')} 직접 계획</button><button class="btn btn-primary" id="go-routes">${uiIcon('map')} 추천 루트</button></div></aside></div></section>`;
     initHomeMap(list,showPlan?plannedVisits:[]);
     $('#region-back').onclick=()=>nav('destination');
     $('#go-plan').onclick=()=>nav('plan');$('#go-routes').onclick=()=>nav('routes');
@@ -809,7 +809,48 @@
     if (!state.mapLocked && (state.categories.size || activeRegion.id==='gyeongju') && pinned.length) map.fitBounds(pinned.map(pinPoint), { padding: [25, 25], maxZoom: 14 });
     map.on('moveend', () => { state.mapCenter = [map.getCenter().lat, map.getCenter().lng]; state.mapZoom = map.getZoom(); });
     setTimeout(() => map.invalidateSize(), 50);
+    loadAccountLodgingPins(map, container);
   }
+  function localAccountLodgings() {
+    const cityName=activeRegion.id==='daejeon'?'대전광역시':activeRegion.name+'시';
+    return state.accountLodgings.filter((place) => coord(place) &&
+      String(place.address||'').includes(cityName) &&
+      Math.abs(place.lat-REGION_CENTER[0]) <= .45 && Math.abs(place.lon-REGION_CENTER[1]) <= .65);
+  }
+  function clearAccountLodgingPins() {
+    state.accountLodgings.forEach((place)=>place.mapMarker?.remove());
+  }
+  function drawAccountLodgingPins(map, container) {
+    if (container !== $('#map') || state.map !== map || state.mapProvider !== 'leaflet') return;
+    const lodgings = localAccountLodgings();
+    lodgings.forEach((place) => {
+      const point=[place.lat,place.lon];
+      const marker=L.marker(point,{title:place.name,icon:L.divIcon({className:'account-lodging-map-pin',html:'<span aria-hidden="true">⌂</span>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(map);
+      marker.bindTooltip('내 숙소 · '+esc(place.name));
+      marker.on('click',()=>openMapQuickAdd(place));
+      place.mapMarker=marker;
+    });
+    const count=$('#pin-count');
+    if(count)count.textContent='장소 핀 '+listablePlacePinCount()+'곳 · 내 숙소 '+lodgings.length+'곳';
+    const atRegionCenter=Math.abs(state.mapCenter[0]-REGION_CENTER[0])<.0001 && Math.abs(state.mapCenter[1]-REGION_CENTER[1])<.0001;
+    if(!state.mapLocked && atRegionCenter && lodgings.length===1) map.setView([lodgings[0].lat,lodgings[0].lon],14);
+    else if(!state.mapLocked && atRegionCenter && lodgings.length>1) map.fitBounds(lodgings.map((place)=>[place.lat,place.lon]),{padding:[36,36],maxZoom:14});
+  }
+  function listablePlacePinCount() { return (state.places||[]).filter((place)=>hasPin(place)&&!place.hideMapPin).length; }
+  async function loadAccountLodgingPins(map,container) {
+    if(!window.HangeoreumLodgings?.list)return;
+    try {
+      const lodgings=await window.HangeoreumLodgings.list();
+      clearAccountLodgingPins();
+      state.accountLodgings=lodgings.map((place)=>({...place,id:'account-lodging:'+place.id,category:'custom',locationText:place.address}));
+      drawAccountLodgingPins(map,container);
+    } catch { /* 로그인하지 않은 방문자에게는 개인 숙소 핀이 없습니다. */ }
+  }
+  window.addEventListener('hangeoreum:account-lodgings-updated',(event)=>{
+    clearAccountLodgingPins();
+    state.accountLodgings=(event.detail||[]).filter(coord).map((place)=>({...place,id:'account-lodging:'+place.id,category:'custom',locationText:place.address}));
+    if(state.map)drawAccountLodgingPins(state.map,$('#map'));
+  });
   async function geocodeAddressPlaces(list, map, colors, container) {
     const geocoder = new kakao.maps.services.Geocoder();
     for (const p of list.filter((item) => !hasPin(item) && !item.hideMapPin && item.addressQuery)) {
@@ -832,7 +873,7 @@
       const marker = L.circleMarker([lat, lon], { radius: 7, weight: 2, color: '#fff', fillColor: colors[p.category] || '#123348', fillOpacity: .95 }).addTo(map);
       marker.bindTooltip(esc(p.name + ' · 건물 주소 위치')); marker.on('click', () => openMapQuickAdd(p));
       state.mapMarkers.set(p.id, marker);
-      if ($('#pin-count')) $('#pin-count').textContent = '지도 핀 ' + list.filter((place)=>hasPin(place)&&!place.hideMapPin).length + '곳';
+      if ($('#pin-count')) $('#pin-count').textContent = '장소 핀 ' + list.filter((place)=>hasPin(place)&&!place.hideMapPin).length + '곳 · 내 숙소 ' + localAccountLodgings().length + '곳';
     }
   }
   function focusMapPlace(id) {
@@ -2752,13 +2793,15 @@
   window.addEventListener('offline', () => { statusConnection(); render(); });
   Promise.allSettled([
     activeRegion.placesFile ? fetch(activeRegion.placesFile, {cache:'no-store'}).then((r) => { if (!r.ok) throw Error(); return r.json(); }) : Promise.resolve({places:[]}),
-    activeRegion.lodgingsFile ? fetch(activeRegion.lodgingsFile, {cache:'no-store'}).then((r) => { if (!r.ok) throw Error(); return r.json(); }) : Promise.resolve({lodgings:[]})
-  ]).then(([placesResult,lodgingsResult]) => {
+    activeRegion.lodgingsFile ? fetch(activeRegion.lodgingsFile, {cache:'no-store'}).then((r) => { if (!r.ok) throw Error(); return r.json(); }) : Promise.resolve({lodgings:[]}),
+    window.HangeoreumLodgings?.list ? window.HangeoreumLodgings.list() : Promise.resolve([])
+  ]).then(([placesResult,lodgingsResult,accountLodgingsResult]) => {
     state.places = placesResult.status === 'fulfilled' ? placesResult.value.places || [] : [];
     state.lodgings = lodgingsResult.status === 'fulfilled' ? (lodgingsResult.value.lodgings || []).map((place) => {
       const pin = lodgingPins[place.id];
       return pin?.address === place.address && Number.isFinite(pin.lat) && Number.isFinite(pin.lon) ? {...place,lat:pin.lat,lon:pin.lon} : place;
     }) : [];
+    state.accountLodgings = accountLodgingsResult.status === 'fulfilled' ? accountLodgingsResult.value.filter(coord).map((place)=>({...place,id:'account-lodging:'+place.id,category:'custom',locationText:place.address})) : [];
     render();
     loadSavedBusLegs().then(()=>{ if(state.view==='routes' && state.route.results?.length) showRouteResults(); });
     if (placesResult.status !== 'fulfilled') toast('장소 자료를 불러오지 못했습니다. 저장한 계획은 볼 수 있습니다.');

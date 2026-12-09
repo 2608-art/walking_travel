@@ -161,6 +161,7 @@
   async function renderLodgings(view) {
     const {lodgings} = await api(view, '/api/account/lodgings');
     if (view.signal.aborted) return;
+    window.dispatchEvent(new CustomEvent('hangeoreum:account-lodgings-updated', {detail:lodgings.filter(isPoint)}));
     const list = $('#lodging-list');
     view.map?.update(lodgings);
     list.innerHTML = lodgings.length ? lodgings.map((entry, index) => {
@@ -224,6 +225,7 @@
       try {
         await api(view, '/api/account/logout', 'POST');
         window.google?.accounts?.id?.disableAutoSelect();
+        window.dispatchEvent(new CustomEvent('hangeoreum:account-lodgings-updated', {detail:[]}));
         if (!view.signal.aborted) await signedOut(view);
       } catch (error) { if (!view.signal.aborted) report(view, error); }
       finally { button.disabled = false; }
@@ -306,6 +308,15 @@
     }
   }
 
+  async function list() {
+    if (!navigator.onLine) return [];
+    const controller = new AbortController();
+    try {
+      const {lodgings} = await api({signal:controller.signal}, '/api/account/lodgings');
+      return (lodgings || []).filter(isPoint);
+    } finally { controller.abort(); }
+  }
+
   function open(choose) {
     if (dialog.open) return;
     const controller = new AbortController();
@@ -320,5 +331,5 @@
     body.replaceChildren();
   });
   document.getElementById('open-lodgings').onclick = () => open();
-  window.HangeoreumLodgings = Object.freeze({open});
+  window.HangeoreumLodgings = Object.freeze({open, list});
 })();
