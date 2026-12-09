@@ -121,13 +121,6 @@ small, .small { font-size: var(--type-caption); line-height: 1.65; color: var(--
 .destination-grid .destination-tile:hover { box-shadow: 0 5px 20px #3446280d; }
 .destination-grid.is-single .destination-picture { height: 270px; }
 .destination-tile .destination-picture img { object-position: center 48%; }
-.destination-map-picture {
-  display: grid;
-  place-items: center;
-  background: radial-gradient(ellipse at 25% 10%, var(--paper), var(--green-soft));
-  color: var(--mint-dark);
-}
-.destination-map-picture .destination-map-icon { width: clamp(54px, 10vw, 108px); height: auto; stroke-width: 1.1; }
 .discovery-card .place-visual[data-kind="example"] .media-caption { display: block; left: 8px; right: 8px; bottom: 8px; width: fit-content; max-width: calc(100% - 16px); font-size: 10px; line-height: 1.35; white-space: normal; }
 .destination-tile .destination-copy { position: relative; margin-top: -14px; border-radius: 22px 24px 0 0; background: var(--surface); padding: 20px 22px; gap: 8px; }
 .destination-copy strong { font-size: 22px; font-weight: 700; }

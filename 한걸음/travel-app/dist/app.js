@@ -9,8 +9,9 @@
   const requestedTab = searchParams.get('tab');
   const activeRegion = REGIONS.find((region) => region.id === requestedRegion) || REGIONS[0];
   if (!activeRegion) throw Error('지역 설정을 불러오지 못했습니다.');
-  const initialView = activeRegion.mapOnly || requestedView === 'map' ? 'region'
-    : requestedView === 'routes' ? 'routes' : requestedView === 'destination' ? 'destination' : 'home';
+  const initialView = requestedView === 'map' ? 'region'
+    : requestedView === 'routes' ? (activeRegion.themeCount ? 'routes' : 'destination')
+    : requestedView === 'destination' || !activeRegion.placesFile ? 'destination' : 'home';
   const REGION_CENTER = activeRegion.center;
   const STATION = activeRegion.station;
   const CATEGORIES = [
@@ -501,17 +502,14 @@
   const HOME_MOODS=[['all','전체'],['sea','바다'],['history','역사·골목'],['shops','책방·소품'],['cafe','여유']];
   const THEME_ICONS={first:'first',history:'culture',sea:'sea',shops:'books',food:'food',cafe:'cafe',oldtown:'culture',seosandong:'outdoors',gatbawi:'culture',peace:'sea',samhakdo:'experience',cafeWalk:'cafe'};
   function destinationTile(region) {
-    const {mapOnly, name, id, province, teaser} = region;
-    const label = mapOnly ? name + ' 지도 보기' : name + ' 여행지 소개 보기';
-    const picture = mapOnly
-      ? uiIcon('map', 'destination-map-icon')
-      : `<img src="${esc(region.image)}" alt="${esc(region.imageAlt)}" loading="eager">`;
-    const stamp = mapOnly ? 'location' : state.homeMood === 'all' ? 'sea' : THEME_ICONS[state.homeMood];
+    const {name, id, province, teaser} = region;
+    const stamp = state.homeMood === 'all' ? region.homeIcon || 'sea' : THEME_ICONS[state.homeMood];
     const tags = region.tags?.map(tag => `<span>${esc(tag)}</span>`).join('');
-    const caption = mapOnly ? '지도 보기' : `${region.themeCount}가지 테마로 만나는 ${name}`;
-    return `<button type="button" class="destination-tile" data-region="${esc(id)}" aria-label="${esc(label)}">
-      <div class="destination-picture${mapOnly ? ' destination-map-picture' : ''}">
-        ${picture}<span class="picture-label">${esc(province)}</span>
+    const caption = region.themeCount ? `${region.themeCount}가지 테마로 만나는 ${name}` : '여행지 둘러보기';
+    return `<button type="button" class="destination-tile" data-region="${esc(id)}" aria-label="${esc(name)} 여행지 소개 보기">
+      <div class="destination-picture">
+        <img src="${esc(region.image)}" alt="${esc(region.imageAlt)}" loading="eager">
+        <span class="picture-label">${esc(province)}</span>
         <span class="picture-stamp" aria-hidden="true">${uiIcon(stamp)}</span>
       </div>
       <span class="destination-copy">
@@ -571,8 +569,8 @@
     $('#modal-root').appendChild(overlay);overlay.querySelector('[data-reservation-cancel]').focus();
   }
   function openRegion(region) {
-    if (region.id !== activeRegion.id || region.mapOnly) {
-      const params = new URLSearchParams({region: region.id, view: region.mapOnly ? 'map' : 'destination'});
+    if (region.id !== activeRegion.id) {
+      const params = new URLSearchParams({region: region.id, view: 'destination'});
       location.href = './?' + params;
       return;
     }
@@ -586,13 +584,18 @@
     const region=REGIONS.find(x=>x.id===state.region)||REGIONS[0];
     const tab=state.destinationTab||'routes';
     const themes=(region.id==='gyeongju'?GYEONGJU_THEMES:routeEngine.THEMES.filter(x=>x.id!=='balanced')).sort((a,b)=>(b.id===state.homeMood?1:0)-(a.id===state.homeMood?1:0));
-    const featured=region.featuredIds.map(getPlace).filter(Boolean);
+    const featured=(region.featuredIds || []).map(getPlace).filter(Boolean);
+    const area = region.province.endsWith('광역시') ? region.province : `${region.province} ${region.name}시`;
+    const hasRoutes = region.themeCount > 0;
+    const hasPlaces = Boolean(region.placesFile);
+    const pending = tab === 'routes' && !hasRoutes ? '추천 루트는 준비 중이에요.'
+      : tab === 'places' && !hasPlaces ? '여행지 목록은 준비 중이에요.' : '';
     $('#main').innerHTML=`<section class="destination-overview">
       <div class="city-cover"><img src="${esc(region.image)}" alt="${esc(region.imageAlt)}"><button class="round-control city-back" id="city-back" aria-label="여행지 선택으로">‹</button><span class="cover-label">${esc(region.province)} · ${esc(region.imageLabel)}</span></div>
-      <div class="city-body"><div class="city-intro"><div><span class="eyebrow">${esc(region.introTitle)}</span><h1>${esc(region.name)}</h1><p>${esc(region.teaser)}<br>${esc(region.introLine)}</p><span class="pill">⌖ ${esc(region.province)} ${esc(region.name)}시</span></div><span class="city-turtle-note" aria-hidden="true">${esc(region.name)} 같이<br>걸을까요?</span>${turtlePose('discover','새 여행지를 발견한 거북이')}</div>${region.ready?'':'<p class="notice warn">미리보기 지역입니다. 장소 자료와 테마 코스를 검증 중이며, 실제 도보 경로와 운영 정보는 방문 전 확인해 주세요.</p>'}
+      <div class="city-body"><div class="city-intro"><div><span class="eyebrow">${esc(region.introTitle)}</span><h1>${esc(region.name)}</h1><p>${esc(region.teaser)}<br>${esc(region.introLine)}</p><span class="pill">⌖ ${esc(area)}</span></div><span class="city-turtle-note" aria-hidden="true">${esc(region.name)} 같이<br>걸을까요?</span>${turtlePose('discover','새 여행지를 발견한 거북이')}</div>${region.ready || !hasRoutes || !hasPlaces?'':'<p class="notice warn">미리보기 지역입니다. 장소 자료와 테마 코스를 검증 중이며, 실제 도보 경로와 운영 정보는 방문 전 확인해 주세요.</p>'}
       <div class="city-tabs" role="tablist" aria-label="${esc(region.name)} 여행 정보"><button role="tab" aria-selected="${tab==='routes'}" data-city-tab="routes">추천 루트</button><button role="tab" aria-selected="${tab==='places'}" data-city-tab="places">여행지</button>${region.id==='gyeongju'?`<button role="tab" aria-selected="${tab==='themeDraft'}" data-city-tab="themeDraft">테마 후보 지도</button>`:''}<button role="tab" aria-selected="${tab==='info'}" data-city-tab="info">여행 정보</button></div>
-      ${tab==='routes'?'<section class="trip-steps" aria-label="처음 쓰는 여행 계획 안내"><strong>처음 계획한다면 이렇게 시작하세요</strong><ol><li>추천 루트를 비교해요</li><li>원하는 장소만 담아요</li><li>계획표에서 전체 동선을 확인해요</li><li>계획을 저장해요</li></ol><p>혼자 식사할 곳을 찾는다면 출발·도착 맞춤에서 ‘혼자 여행’을 선택하세요.</p></section>':''}
-      <div class="city-content">${tab==='routes'?`<div class="diary-section-head"><h2>${region.id==='gyeongju'?'어떤 권역을 둘러볼까요?':region.id==='gangneung'?'어떤 테마 루트를 볼까요?':'어떤 하루를 걸어볼까요?'}</h2></div><div class="theme-discovery-list"><button type="button" class="theme-discovery theme-discovery--custom" id="discover-custom-route"><span class="theme-art theme-custom" aria-hidden="true"></span><span><strong>출발·도착 맞춤</strong><small>원하는 출발지와 도착지를 정하고 하루 동선을 만들어요.</small><em>내 경로 직접 만들기</em></span><b aria-hidden="true">›</b></button>${themes.map(t=>`<button class="theme-discovery" data-discover-theme="${t.id}"><span class="theme-art theme-${t.art||t.id}" aria-hidden="true">${uiIcon(THEME_ICONS[t.id]||t.icon)}</span><span><strong>${esc(t.name)}</strong><small>${esc(t.description||routeEngine.THEME_PRESETS[t.id].description)}</small><em>${region.id==='gyeongju'?'테마 장소와 보행 길선 보기':region.id==='gangneung'?'테마 루트 보기':'테마 루트 보기'}</em></span><b aria-hidden="true">›</b></button>`).join('')}</div><div class="diary-section-head"><h2>${esc(region.name)}에서 만나는 풍경</h2><button class="text-button" data-city-tab="places">모두 보기 ›</button></div><div class="discovery-grid">${featured.map(destinationPlaceCard).join('')}</div>`:tab==='places'?`<div class="diary-section-head"><h2>한곳씩, 마음에 담기</h2><span class="small">${state.places.length}곳</span></div><div class="discovery-grid">${state.places.map(destinationPlaceCard).join('')}</div>`:tab==='themeDraft'?`<section class="theme-candidate-explorer"><div class="diary-section-head"><div><span class="eyebrow">장소 후보 초안</span><h2>가까이 모여 있는 경주 테마</h2></div><span class="pill">6개 테마 · 지도 핀</span></div><p class="theme-candidate-intro">저장된 경주 장소 중 테마 중심점 가까이에 있는 후보만 표시해요. 핀은 후보 위치이며 방문 순서나 보행 경로는 아닙니다.</p><div class="theme-candidate-layout"><div id="theme-candidate-controls" class="theme-candidate-controls" aria-label="경주 테마 선택"></div><div class="theme-candidate-map-wrap"><div id="theme-candidate-map" role="img" aria-label="선택한 경주 테마의 후보 장소 지도"></div><p class="small">지도 배경 © OpenStreetMap contributors · 핀 간 실제 보행 거리와 출입구는 별도 확인이 필요합니다.</p></div></div></section>`:`<div class="travel-note">${turtlePose('walk','산책하는 거북이')}<div><h2>내 속도로 걷는 ${esc(region.name)}</h2><p>${esc(region.description)}</p><p>지도에서 장소를 살펴보거나, 날짜와 테마를 골라 하루 코스를 만들어 보세요.</p></div></div><div class="info-pair"><div><strong>걸어서, 필요할 땐 버스로</strong><p>걷기 좋은 동선을 먼저 찾고, 도보 연결이 어려우면 확인 가능한 버스 경로를 살펴봐요.</p></div><div><strong>출발 전 한 번 더 확인</strong><p>장소의 운영시간과 실제 출입구, 버스 배차는 방문일에 확인해 주세요.</p></div></div>`}</div>
+      ${tab==='routes' && hasRoutes?'<section class="trip-steps" aria-label="처음 쓰는 여행 계획 안내"><strong>처음 계획한다면 이렇게 시작하세요</strong><ol><li>추천 루트를 비교해요</li><li>원하는 장소만 담아요</li><li>계획표에서 전체 동선을 확인해요</li><li>계획을 저장해요</li></ol><p>혼자 식사할 곳을 찾는다면 출발·도착 맞춤에서 ‘혼자 여행’을 선택하세요.</p></section>':''}
+      <div class="city-content">${pending ? `<div class="empty-state"><h2>${esc(pending)}</h2><p>지도에서 장소와 주소를 먼저 찾아볼 수 있어요.</p></div>` : tab==='routes'?`<div class="diary-section-head"><h2>${region.id==='gyeongju'?'어떤 권역을 둘러볼까요?':region.id==='gangneung'?'어떤 테마 루트를 볼까요?':'어떤 하루를 걸어볼까요?'}</h2></div><div class="theme-discovery-list"><button type="button" class="theme-discovery theme-discovery--custom" id="discover-custom-route"><span class="theme-art theme-custom" aria-hidden="true"></span><span><strong>출발·도착 맞춤</strong><small>원하는 출발지와 도착지를 정하고 하루 동선을 만들어요.</small><em>내 경로 직접 만들기</em></span><b aria-hidden="true">›</b></button>${themes.map(t=>`<button class="theme-discovery" data-discover-theme="${t.id}"><span class="theme-art theme-${t.art||t.id}" aria-hidden="true">${uiIcon(THEME_ICONS[t.id]||t.icon)}</span><span><strong>${esc(t.name)}</strong><small>${esc(t.description||routeEngine.THEME_PRESETS[t.id].description)}</small><em>${region.id==='gyeongju'?'테마 장소와 보행 길선 보기':region.id==='gangneung'?'테마 루트 보기':'테마 루트 보기'}</em></span><b aria-hidden="true">›</b></button>`).join('')}</div><div class="diary-section-head"><h2>${esc(region.name)}에서 만나는 풍경</h2><button class="text-button" data-city-tab="places">모두 보기 ›</button></div><div class="discovery-grid">${featured.map(destinationPlaceCard).join('')}</div>`:tab==='places'?`<div class="diary-section-head"><h2>한곳씩, 마음에 담기</h2><span class="small">${state.places.length}곳</span></div><div class="discovery-grid">${state.places.map(destinationPlaceCard).join('')}</div>`:tab==='themeDraft'?`<section class="theme-candidate-explorer"><div class="diary-section-head"><div><span class="eyebrow">장소 후보 초안</span><h2>가까이 모여 있는 경주 테마</h2></div><span class="pill">6개 테마 · 지도 핀</span></div><p class="theme-candidate-intro">저장된 경주 장소 중 테마 중심점 가까이에 있는 후보만 표시해요. 핀은 후보 위치이며 방문 순서나 보행 경로는 아닙니다.</p><div class="theme-candidate-layout"><div id="theme-candidate-controls" class="theme-candidate-controls" aria-label="경주 테마 선택"></div><div class="theme-candidate-map-wrap"><div id="theme-candidate-map" role="img" aria-label="선택한 경주 테마의 후보 장소 지도"></div><p class="small">지도 배경 © OpenStreetMap contributors · 핀 간 실제 보행 거리와 출입구는 별도 확인이 필요합니다.</p></div></div></section>`:`<div class="travel-note">${turtlePose('walk','산책하는 거북이')}<div><h2>내 속도로 걷는 ${esc(region.name)}</h2><p>${esc(region.description)}</p>${!hasRoutes ? '' : '<p>지도에서 장소를 살펴보거나, 날짜와 테마를 골라 하루 코스를 만들어 보세요.</p>'}</div></div>${!hasRoutes ? '' : '<div class="info-pair"><div><strong>걸어서, 필요할 땐 버스로</strong><p>걷기 좋은 동선을 먼저 찾고, 도보 연결이 어려우면 확인 가능한 버스 경로를 살펴봐요.</p></div><div><strong>출발 전 한 번 더 확인</strong><p>장소의 운영시간과 실제 출입구, 버스 배차는 방문일에 확인해 주세요.</p></div></div>'}`}</div>
       <div class="city-cta"><button class="btn btn-primary" id="choose-region">⌖ ${esc(region.name)} 지도 둘러보기</button><button class="btn btn-outline" id="city-plan">나의 하루 계획</button></div></div></section>`;
     if (region.id==='gyeongju' && tab==='info') {
       $('.info-pair').innerHTML=`
@@ -704,10 +707,10 @@
   function renderMapPreview(region) {
     resetRegionMap();
     $('#main').innerHTML = `<section class="explore-page map-preview">
-      <div class="explore-topbar"><button type="button" class="round-control" id="region-back" aria-label="여행지 선택으로">${uiIcon('back')}</button><h1>${esc(region.name)} 지도</h1></div>
+      <div class="explore-topbar"><button type="button" class="round-control" id="region-back" aria-label="${esc(region.name)} 소개로">${uiIcon('back')}</button><h1>${esc(region.name)} 지도</h1></div>
       <div class="explore-workspace"><div class="explore-search">${regionMapSearch(region)}</div>${regionMapFrame(region)}</div>
     </section>`;
-    $('#region-back').onclick = () => location.assign('./');
+    $('#region-back').onclick = () => nav('destination');
     initHomeMap([]);
     bindRegionMapControls(region, []);
   }
@@ -715,7 +718,7 @@
   function renderRegionMap() {
     closeMapQuickAdd();
     const region = REGIONS.find((x) => x.id === state.region) || REGIONS[0];
-    if (region.mapOnly) {
+    if (!region.placesFile) {
       renderMapPreview(region);
       return;
     }
