@@ -128,7 +128,8 @@ async function addLodging(request, db, owner) {
   const name = typeof payload?.name === 'string' ? payload.name.trim() : '';
   const address = typeof payload?.address === 'string' ? payload.address.trim() : '';
   const {lat, lon} = payload || {};
-  if (!name || name.length > 80 || !address || address.length > 250 ||
+  if (!name || name.length > 250) return error('숙소 이름을 1~250자로 입력해 주세요.', 400);
+  if (!address || address.length > 250 ||
       !Number.isFinite(lat) || lat < 33 || lat > 39 ||
       !Number.isFinite(lon) || lon < 124 || lon > 132) {
     return error('숙소 이름과 검색한 주소를 확인해 주세요.', 400);

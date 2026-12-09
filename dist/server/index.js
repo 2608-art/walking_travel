@@ -161,17 +161,26 @@ async function cachedBusFallback(env,coords) {
 }
 async function search(url,env) {
   const query=(url.searchParams.get('q') || '').trim();
-  if(query.length<2||query.length>100) return error('주소나 장소명을 2~100자로 입력해 주세요.',400);
+  if(query.length<2||query.length>250) return error('주소나 장소명을 2~250자로 입력해 주세요.',400);
   if(!env.KAKAO_REST_API_KEY) return error('주소 검색 연결을 준비 중입니다.',503);
+  const lodging=url.searchParams.get('purpose')==='lodging';
+  const looksLikeAddress=/(?:대로|로|길|읍|면|동|리)\s*(?:산\s*)?\d/.test(query);
+  const kinds=lodging && !looksLikeAddress ? ['keyword','address'] : ['address','keyword'];
   const results=[];
-  for(const kind of ['address','keyword']) {
-    if(!await reserve(env,'place-search')) return error('오늘의 주소 검색 안전 한도에 도달했습니다.',429);
+  let skipped=false;
+  for(const kind of kinds) {
+    if(!await reserve(env,'place-search:'+kind)) {
+      skipped=true;
+      continue;
+    }
     const data=await kakao(env,'https://dapi.kakao.com/v2/local/search/'+kind+'.json?'+new URLSearchParams({query,size:'10'}),1000000);
     for(const item of data.documents || []) {
       const lat=Number(item.y),lon=Number(item.x);
-      if(lat>=33&&lat<=39&&lon>=124&&lon<=132) results.push({name:item.place_name || item.address_name || query,address:item.road_address_name || item.address_name || '',lat,lon});
+      if(lat>=33&&lat<=39&&lon>=124&&lon<=132) results.push({name:item.place_name || item.address_name || query,address:item.road_address_name || item.road_address?.address_name || item.address_name || '',lat,lon});
     }
+    if(lodging && results.length) break;
   }
+  if(skipped && !results.length) return error('오늘의 주소 검색 안전 한도에 도달했습니다.',429);
   const unique=new Map();
   for(const p of results) {const key=p.lat.toFixed(6)+':'+p.lon.toFixed(6); if(!unique.has(key)) unique.set(key,p);}
   return json({results:[...unique.values()].slice(0,10)});
