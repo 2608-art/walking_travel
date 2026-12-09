@@ -50,7 +50,7 @@ window.HangeoreumRegions = Object.freeze({
     imageLabel: '포항 상징 일러스트', teaser: '영일만을 품은 항구 도시',
     introTitle: '포항 뚜벅이 여행', introLine: '포항 곳곳의 인기 장소를 지도에서 살펴봐요.',
     description: '시장과 구룡포, 도심의 맛집·문화 공간을 지도에서 찾아보세요.',
-    tags: ['시장·골목', '맛집·카페·소품샵'], placesFile: './pohang-places.json?v=2',
+    tags: ['시장·골목', '맛집·카페·소품샵'], placesFile: './pohang-places.json?v=3',
     dataChecked: '2026-12-09'
   })
 });
