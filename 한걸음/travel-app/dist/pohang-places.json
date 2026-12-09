@@ -1234,6 +1234,516 @@
         "checked": "2026-12-09",
         "note": "브랜드·규격별 제품 가격표 기준."
       }
+    },
+    {
+      "id": "ph40",
+      "lat": 36.012658346984,
+      "lon": 129.341244029673,
+      "pinBasis": "카카오맵 장소 위치",
+      "name": "포항 철길숲",
+      "category": "outdoors",
+      "locationText": "경북 포항시 남구 대잠동 171-5",
+      "addressQuery": "경북 포항시 남구 대잠동 171-5 포항 철길숲",
+      "source": "https://place.map.kakao.com/897836858",
+      "rating": 4.5,
+      "ratingCount": 13,
+      "ratingSource": "카카오맵",
+      "ratingUrl": "https://place.map.kakao.com/897836858",
+      "ratingChecked": "2026-12-09",
+      "description": "옛 철도 부지를 따라 조성한 도심 산책 숲. 카카오맵 평점 4.5점(평가 13건, 후기 154건). 바다 관광지가 아닌 도심 공원입니다.",
+      "evidenceSources": [
+        {
+          "type": "카카오맵",
+          "url": "https://place.map.kakao.com/897836858"
+        },
+        {
+          "type": "네이버 검색",
+          "url": "https://search.naver.com/search.naver?query=%ED%8F%AC%ED%95%AD%20%EC%B2%A0%EA%B8%B8%EC%88%B2%20%ED%8F%AC%ED%95%AD%20%ED%9B%84%EA%B8%B0%20%EC%9A%B4%EC%98%81%EC%8B%9C%EA%B0%84%20%EB%A9%94%EB%89%B4"
+        }
+      ],
+      "priceInfo": {
+        "label": "이용 요금",
+        "price": "무료 산책로",
+        "source": "https://place.map.kakao.com/897836858",
+        "checked": "2026-12-09",
+        "note": "공공 산책 공간."
+      }
+    },
+    {
+      "id": "ph41",
+      "lat": 36.197110523564,
+      "lon": 129.339870607957,
+      "pinBasis": "카카오맵 장소 위치",
+      "name": "청하공진시장",
+      "category": "market",
+      "locationText": "경북 포항시 북구 청하면 미남리 382-3",
+      "addressQuery": "경북 포항시 북구 청하면 미남리 382-3 청하공진시장",
+      "source": "https://place.map.kakao.com/18525290",
+      "rating": 4.5,
+      "ratingCount": 22,
+      "ratingSource": "카카오맵",
+      "ratingUrl": "https://place.map.kakao.com/18525290",
+      "ratingChecked": "2026-12-09",
+      "description": "드라마 「갯마을 차차차」 촬영지로 알려진 청하면 시장. 장날과 점포별 운영 시간은 방문 전 확인하세요. 카카오맵 평점 4.5점(평가 22건, 후기 52건).",
+      "evidenceSources": [
+        {
+          "type": "카카오맵",
+          "url": "https://place.map.kakao.com/18525290"
+        },
+        {
+          "type": "네이버 검색",
+          "url": "https://search.naver.com/search.naver?query=%EC%B2%AD%ED%95%98%EA%B3%B5%EC%A7%84%EC%8B%9C%EC%9E%A5%20%ED%8F%AC%ED%95%AD%20%ED%9B%84%EA%B8%B0%20%EC%9A%B4%EC%98%81%EC%8B%9C%EA%B0%84%20%EB%A9%94%EB%89%B4"
+        }
+      ],
+      "priceInfo": {
+        "label": "시장 이용",
+        "price": "입장료 없음 · 음식·상품 가격은 점포별 상이",
+        "source": "https://place.map.kakao.com/18525290",
+        "checked": "2026-12-09",
+        "note": "장날과 점포별 영업 여부를 방문 전에 확인하세요."
+      }
+    },
+    {
+      "id": "ph42",
+      "lat": 36.219433386436,
+      "lon": 129.257259732659,
+      "pinBasis": "카카오맵 장소 위치",
+      "name": "경상북도수목원",
+      "category": "outdoors",
+      "locationText": "경북 포항시 북구 죽장면 수목원로 647",
+      "addressQuery": "경북 포항시 북구 죽장면 수목원로 647 경상북도수목원",
+      "source": "https://place.map.kakao.com/8196459",
+      "rating": 4.4,
+      "ratingCount": 24,
+      "ratingSource": "카카오맵",
+      "ratingUrl": "https://place.map.kakao.com/8196459",
+      "ratingChecked": "2026-12-09",
+      "description": "산림 식물과 숲길을 둘러보는 공립 수목원. 3~10월 10:00~17:00, 11~2월 10:00~16:00이며 마감 30분 전까지 입장. 1월 1일·설날·추석 당일 휴원 정보가 있어 방문 전 운영 공지를 확인하세요. 카카오맵 평점 4.4점(평가 24건, 후기 125건).",
+      "evidenceSources": [
+        {
+          "type": "카카오맵",
+          "url": "https://place.map.kakao.com/8196459"
+        },
+        {
+          "type": "네이버 검색",
+          "url": "https://search.naver.com/search.naver?query=%EA%B2%BD%EC%83%81%EB%B6%81%EB%8F%84%EC%88%98%EB%AA%A9%EC%9B%90%20%ED%8F%AC%ED%95%AD%20%ED%9B%84%EA%B8%B0%20%EC%9A%B4%EC%98%81%EC%8B%9C%EA%B0%84%20%EB%A9%94%EB%89%B4"
+        }
+      ],
+      "priceInfo": {
+        "label": "입장·운영",
+        "price": "입장·주차 무료",
+        "source": "https://search.naver.com/search.naver?query=%EA%B2%BD%EC%83%81%EB%B6%81%EB%8F%84%EC%88%98%EB%AA%A9%EC%9B%90%20%EC%9A%B4%EC%98%81%EC%8B%9C%EA%B0%84%20%EB%AC%B4%EB%A3%8C%EC%9E%85%EC%9E%A5%20%ED%9C%B4%EC%9B%90",
+        "checked": "2026-12-09",
+        "note": "계절별 운영시간과 휴원일은 방문 전 공식 안내를 확인하세요."
+      }
+    },
+    {
+      "id": "ph43",
+      "lat": 35.926203180435,
+      "lon": 129.368706886801,
+      "pinBasis": "카카오맵 장소 위치",
+      "name": "오어사",
+      "category": "culture",
+      "locationText": "경북 포항시 남구 오천읍 오어로 1",
+      "addressQuery": "경북 포항시 남구 오천읍 오어로 1 오어사",
+      "source": "https://place.map.kakao.com/8011222",
+      "rating": 4.3,
+      "ratingCount": 25,
+      "ratingSource": "카카오맵",
+      "ratingUrl": "https://place.map.kakao.com/8011222",
+      "ratingChecked": "2026-12-09",
+      "description": "오어지와 사찰을 함께 둘러볼 수 있는 포항 남부의 사찰. 카카오맵 안내 운영시간은 매일 04:00~19:00이며, 오어지 둘레길은 약 7km로 소개됩니다. 카카오맵 평점 4.3점(평가 25건, 후기 99건).",
+      "evidenceSources": [
+        {
+          "type": "카카오맵",
+          "url": "https://place.map.kakao.com/8011222"
+        },
+        {
+          "type": "네이버 검색",
+          "url": "https://search.naver.com/search.naver?query=%EC%98%A4%EC%96%B4%EC%82%AC%20%ED%8F%AC%ED%95%AD%20%ED%9B%84%EA%B8%B0%20%EC%9A%B4%EC%98%81%EC%8B%9C%EA%B0%84%20%EB%A9%94%EB%89%B4"
+        }
+      ],
+      "priceInfo": {
+        "label": "입장·운영",
+        "price": "입장·주차 무료",
+        "source": "https://search.naver.com/search.naver?query=%ED%8F%AC%ED%95%AD%20%EC%98%A4%EC%96%B4%EC%82%AC%20%EC%9E%85%EC%9E%A5%EB%A3%8C%20%EC%A3%BC%EC%B0%A8%20%EC%9A%B4%EC%98%81%EC%8B%9C%EA%B0%84",
+        "checked": "2026-12-09",
+        "note": "사찰 행사와 현장 상황에 따라 출입이 달라질 수 있습니다."
+      }
+    },
+    {
+      "id": "ph44",
+      "lat": 36.041407492594,
+      "lon": 129.372617051052,
+      "pinBasis": "카카오맵 장소 위치",
+      "name": "포항함체험관",
+      "category": "culture",
+      "locationText": "경북 포항시 남구 운하로 205",
+      "addressQuery": "경북 포항시 남구 운하로 205 포항함체험관",
+      "source": "https://place.map.kakao.com/21736657",
+      "rating": 4.3,
+      "ratingCount": 8,
+      "ratingSource": "카카오맵",
+      "ratingUrl": "https://place.map.kakao.com/21736657",
+      "ratingChecked": "2026-12-09",
+      "description": "퇴역 초계함 내부를 관람하는 체험 전시관. 입장료는 무료. 운영시간은 2~10월 09:00~18:00, 11~1월 09:00~17:00 안내를 기준으로 했습니다. 카카오맵 평점 4.3점(평가 8건, 후기 67건).",
+      "evidenceSources": [
+        {
+          "type": "카카오맵",
+          "url": "https://place.map.kakao.com/21736657"
+        },
+        {
+          "type": "네이버 검색",
+          "url": "https://search.naver.com/search.naver?query=%ED%8F%AC%ED%95%AD%ED%95%A8%EC%B2%B4%ED%97%98%EA%B4%80%20%ED%8F%AC%ED%95%AD%20%ED%9B%84%EA%B8%B0%20%EC%9A%B4%EC%98%81%EC%8B%9C%EA%B0%84%20%EB%A9%94%EB%89%B4"
+        }
+      ],
+      "priceInfo": {
+        "label": "입장·운영",
+        "price": "무료 관람",
+        "source": "https://search.naver.com/search.naver?query=%ED%8F%AC%ED%95%AD%ED%95%A8%EC%B2%B4%ED%97%98%EA%B4%80%20%EC%9A%B4%EC%98%81%EC%8B%9C%EA%B0%84%20%EB%AC%B4%EB%A3%8C%20%EC%9E%85%EC%9E%A5",
+        "checked": "2026-12-09",
+        "note": "계절별 폐관 시간이 다르므로 방문 당일 운영 정보를 확인하세요."
+      }
+    },
+    {
+      "id": "ph45",
+      "lat": 36.037790336818,
+      "lon": 129.3665043015,
+      "pinBasis": "카카오맵 장소 위치",
+      "name": "아라비카커피숍",
+      "category": "cafe",
+      "locationText": "경북 포항시 북구 칠성로47번길 11",
+      "addressQuery": "경북 포항시 북구 칠성로47번길 11 아라비카커피숍",
+      "source": "https://place.map.kakao.com/9917646",
+      "rating": 4.6,
+      "ratingCount": 66,
+      "ratingSource": "카카오맵",
+      "ratingUrl": "https://place.map.kakao.com/9917646",
+      "ratingChecked": "2026-12-09",
+      "description": "포항 구도심의 스페셜티·핸드드립 커피숍. 온라인 소개에서 블루리본 연속 선정 이력이 확인됩니다. 카카오맵 평점 4.6점(평가 66건).",
+      "evidenceSources": [
+        {
+          "type": "카카오맵",
+          "url": "https://place.map.kakao.com/9917646"
+        },
+        {
+          "type": "네이버 검색",
+          "url": "https://search.naver.com/search.naver?query=%EC%95%84%EB%9D%BC%EB%B9%84%EC%B9%B4%EC%BB%A4%ED%94%BC%EC%88%8D%20%ED%8F%AC%ED%95%AD%20%ED%9B%84%EA%B8%B0%20%EC%9A%B4%EC%98%81%EC%8B%9C%EA%B0%84%20%EB%A9%94%EB%89%B4"
+        }
+      ],
+      "priceInfo": {
+        "label": "대표 메뉴",
+        "price": "코코아 7,000원 · 시나몬크림 코코아 7,500원 · 카페코코아/아이스코코아 8,000원 · 녹차라떼 7,000원 · 유자·허니레몬티 6,500원",
+        "source": "https://place.map.kakao.com/9917646",
+        "checked": "2026-12-09",
+        "note": "핸드드립 커피 가격은 확인한 온라인 메뉴 목록에 없어 매장 메뉴판 확인이 필요합니다."
+      }
+    },
+    {
+      "id": "ph46",
+      "lat": 36.035372399723,
+      "lon": 129.365893331296,
+      "pinBasis": "카카오맵 장소 위치",
+      "name": "죽도포포",
+      "category": "cafe",
+      "locationText": "경북 포항시 북구 죽도시장3길 3-4 1~2층",
+      "addressQuery": "경북 포항시 북구 죽도시장3길 3-4 1~2층 죽도포포",
+      "source": "https://place.map.kakao.com/1443971524",
+      "rating": 4.8,
+      "ratingCount": 19,
+      "ratingSource": "카카오맵",
+      "ratingUrl": "https://place.map.kakao.com/1443971524",
+      "ratingChecked": "2026-12-09",
+      "description": "죽도시장 인근의 커피숍. 네이버 플레이스 방문자 평점 4.72점과 메뉴 가격을 함께 확인했습니다. 카카오맵 평점은 4.8점(평가 19건, 후기 166건).",
+      "evidenceSources": [
+        {
+          "type": "카카오맵",
+          "url": "https://place.map.kakao.com/1443971524"
+        },
+        {
+          "type": "네이버 검색",
+          "url": "https://search.naver.com/search.naver?query=%EC%A3%BD%EB%8F%84%ED%8F%AC%ED%8F%AC%20%ED%8F%AC%ED%95%AD%20%ED%9B%84%EA%B8%B0%20%EC%9A%B4%EC%98%81%EC%8B%9C%EA%B0%84%20%EB%A9%94%EB%89%B4"
+        }
+      ],
+      "priceInfo": {
+        "label": "대표 메뉴",
+        "price": "핸드드립 5,000원 · 판단코코라떼 6,000원 · 로열밀크티 5,000원 · 아인슈페너 5,500원",
+        "source": "https://search.naver.com/search.naver?query=%EC%A3%BD%EB%8F%84%ED%8F%AC%ED%8F%AC%20%EB%A9%94%EB%89%B4%20%EA%B0%80%EA%B2%A9%20%ED%95%B8%EB%93%9C%EB%93%9C%EB%A6%BD%20%ED%8C%90%EB%8B%A8%EC%BD%94%EC%BD%94%EB%9D%BC%EB%96%BC",
+        "checked": "2026-12-09",
+        "note": "온라인 공개 메뉴 가격 기준. 방문 시 메뉴판을 확인하세요."
+      }
+    },
+    {
+      "id": "ph47",
+      "lat": 35.991539902819,
+      "lon": 129.559979757765,
+      "pinBasis": "카카오맵 장소 위치",
+      "name": "까멜리아",
+      "category": "cafe",
+      "locationText": "경북 포항시 남구 구룡포읍 구룡포길 135-1",
+      "addressQuery": "경북 포항시 남구 구룡포읍 구룡포길 135-1 까멜리아",
+      "source": "https://place.map.kakao.com/675539806",
+      "rating": 4.7,
+      "ratingCount": 747,
+      "ratingSource": "카카오맵",
+      "ratingUrl": "https://place.map.kakao.com/675539806",
+      "ratingChecked": "2026-12-09",
+      "description": "구룡포 일본인 가옥거리 권역의 카페 겸 기념품·소품 구경 공간. 지역·드라마 관련 상품과 문구류가 소개됩니다. 카카오맵 평점 4.7점(평가 747건, 후기 346건).",
+      "evidenceSources": [
+        {
+          "type": "카카오맵",
+          "url": "https://place.map.kakao.com/675539806"
+        },
+        {
+          "type": "네이버 검색",
+          "url": "https://search.naver.com/search.naver?query=%EA%B9%8C%EB%A9%9C%EB%A6%AC%EC%95%84%20%ED%8F%AC%ED%95%AD%20%ED%9B%84%EA%B8%B0%20%EC%9A%B4%EC%98%81%EC%8B%9C%EA%B0%84%20%EB%A9%94%EB%89%B4"
+        }
+      ],
+      "priceInfo": {
+        "label": "대표 메뉴·상품",
+        "price": "아메리카노 4,500원 · 용식이 촌므파탈라떼 6,500원 · 카페라떼 6,500원 · 포항샌드/동백샌드 16,000원",
+        "source": "https://place.map.kakao.com/675539806",
+        "checked": "2026-12-09",
+        "note": "기념품·소품 가격은 상품별로 다릅니다. 온라인 메뉴 기준."
+      }
+    },
+    {
+      "id": "ph48",
+      "lat": 36.195815862217,
+      "lon": 129.333549023851,
+      "pinBasis": "카카오맵 장소 위치",
+      "name": "기청산식물원",
+      "category": "outdoors",
+      "locationText": "경북 포항시 북구 청하면 청하로175번길 50",
+      "addressQuery": "경북 포항시 북구 청하면 청하로175번길 50 기청산식물원",
+      "source": "https://place.map.kakao.com/8204647",
+      "rating": 4.1,
+      "ratingCount": 13,
+      "ratingSource": "카카오맵",
+      "ratingUrl": "https://place.map.kakao.com/8204647",
+      "ratingChecked": "2026-12-09",
+      "description": "다양한 식물을 볼 수 있는 사립 식물원. 카카오맵 안내 기준 2026-12-01~2027-02-19 동절기 휴원 중이므로 재개장 후 방문하세요. 카카오맵 평점 4.1점(평가 13건, 후기 37건).",
+      "evidenceSources": [
+        {
+          "type": "카카오맵",
+          "url": "https://place.map.kakao.com/8204647"
+        },
+        {
+          "type": "네이버 검색",
+          "url": "https://search.naver.com/search.naver?query=%EA%B8%B0%EC%B2%AD%EC%82%B0%EC%8B%9D%EB%AC%BC%EC%9B%90%20%ED%8F%AC%ED%95%AD%20%ED%9B%84%EA%B8%B0%20%EC%9A%B4%EC%98%81%EC%8B%9C%EA%B0%84%20%EB%A9%94%EB%89%B4"
+        }
+      ],
+      "priceInfo": {
+        "label": "입장·운영",
+        "price": "성인 7,000원 · 어린이·청소년 5,000원 · 할인 대상 4,000~5,000원",
+        "source": "https://search.naver.com/search.naver?query=%EA%B8%B0%EC%B2%AD%EC%82%B0%EC%8B%9D%EB%AC%BC%EC%9B%90%20%EC%9E%85%EC%9E%A5%EB%A3%8C",
+        "checked": "2026-12-09",
+        "note": "동절기 휴원: 2026-12-01~2027-02-19 안내. 공식 홈페이지 https://key-chungsan.co.kr/에서 재개장·운영을 확인하세요."
+      }
+    },
+    {
+      "id": "ph49",
+      "lat": 36.194316929815,
+      "lon": 129.338750936948,
+      "pinBasis": "카카오맵 장소 위치",
+      "name": "청하엘마론",
+      "category": "cafe",
+      "locationText": "경북 포항시 북구 청하면 청하로 165",
+      "addressQuery": "경북 포항시 북구 청하면 청하로 165 청하엘마론",
+      "source": "https://place.map.kakao.com/393110797",
+      "rating": 5,
+      "ratingCount": 2,
+      "ratingSource": "카카오맵",
+      "ratingUrl": "https://place.map.kakao.com/393110797",
+      "ratingChecked": "2026-12-09",
+      "description": "청하면의 베이커리 겸 카페. 마늘빵과 빵을 판매하는 곳으로 소개되며, 카카오맵 5.0점이지만 평점 참여는 2건·후기는 3건으로 표본이 적습니다.",
+      "evidenceSources": [
+        {
+          "type": "카카오맵",
+          "url": "https://place.map.kakao.com/393110797"
+        },
+        {
+          "type": "네이버 검색",
+          "url": "https://search.naver.com/search.naver?query=%EC%B2%AD%ED%95%98%EC%97%98%EB%A7%88%EB%A1%A0%20%ED%8F%AC%ED%95%AD%20%ED%9B%84%EA%B8%B0%20%EC%9A%B4%EC%98%81%EC%8B%9C%EA%B0%84%20%EB%A9%94%EB%89%B4"
+        }
+      ],
+      "priceInfo": {
+        "label": "대표 메뉴",
+        "price": "에스프레소·아메리카노 4,000원 · 라떼 4,500원 · 자몽/레몬에이드 5,500원",
+        "source": "https://place.map.kakao.com/393110797",
+        "checked": "2026-12-09",
+        "note": "카카오맵 메뉴 기준. 마늘빵 등 베이커리 품목의 가격은 현장 확인이 필요합니다."
+      }
+    },
+    {
+      "id": "ph50",
+      "lat": 36.084240306499,
+      "lon": 129.379340290797,
+      "pinBasis": "카카오맵 장소 위치",
+      "name": "북북",
+      "category": "books",
+      "locationText": "경북 포항시 북구 침촌지구5길 4-1 1층",
+      "addressQuery": "경북 포항시 북구 침촌지구5길 4-1 1층 북북",
+      "source": "https://place.map.kakao.com/105007270",
+      "rating": 5,
+      "ratingCount": 3,
+      "ratingSource": "카카오맵",
+      "ratingUrl": "https://place.map.kakao.com/105007270",
+      "ratingChecked": "2026-12-09",
+      "description": "지역 독립서점으로 작가 행사와 지역 문화 모임이 열리는 곳. 카카오맵 5.0점(평가 3건, 후기 39건).",
+      "evidenceSources": [
+        {
+          "type": "카카오맵",
+          "url": "https://place.map.kakao.com/105007270"
+        },
+        {
+          "type": "네이버 검색",
+          "url": "https://search.naver.com/search.naver?query=%EB%B6%81%EB%B6%81%20%ED%8F%AC%ED%95%AD%20%ED%9B%84%EA%B8%B0%20%EC%9A%B4%EC%98%81%EC%8B%9C%EA%B0%84%20%EB%A9%94%EB%89%B4"
+        }
+      ],
+      "priceInfo": {
+        "label": "이용·가격",
+        "price": "입장료 없음 · 책 가격은 도서별 상이",
+        "source": "https://place.map.kakao.com/105007270",
+        "checked": "2026-12-09",
+        "note": "행사·영업시간은 방문 전 매장 공지를 확인하세요."
+      }
+    },
+    {
+      "id": "ph51",
+      "lat": 36.085339279308,
+      "lon": 129.395849304101,
+      "pinBasis": "카카오맵 장소 위치",
+      "name": "리본책방",
+      "category": "books",
+      "locationText": "경북 포항시 북구 장량로145번길 39-1 1층",
+      "addressQuery": "경북 포항시 북구 장량로145번길 39-1 1층 리본책방",
+      "source": "https://place.map.kakao.com/1815940030",
+      "rating": 5,
+      "ratingCount": 3,
+      "ratingSource": "카카오맵",
+      "ratingUrl": "https://place.map.kakao.com/1815940030",
+      "ratingChecked": "2026-12-09",
+      "description": "중고책과 선별한 새 책을 다루며 독서 모임·어린이 독서 활동도 소개되는 동네 책방. 카카오맵 5.0점(평가 3건, 후기 13건).",
+      "evidenceSources": [
+        {
+          "type": "카카오맵",
+          "url": "https://place.map.kakao.com/1815940030"
+        },
+        {
+          "type": "네이버 검색",
+          "url": "https://search.naver.com/search.naver?query=%EB%A6%AC%EB%B3%B8%EC%B1%85%EB%B0%A9%20%ED%8F%AC%ED%95%AD%20%ED%9B%84%EA%B8%B0%20%EC%9A%B4%EC%98%81%EC%8B%9C%EA%B0%84%20%EB%A9%94%EB%89%B4"
+        }
+      ],
+      "priceInfo": {
+        "label": "이용·가격",
+        "price": "입장료 없음 · 책 가격은 도서별 상이",
+        "source": "https://place.map.kakao.com/1815940030",
+        "checked": "2026-12-09",
+        "note": "카카오맵 안내 영업시간은 월~토 12:30~19:30, 일요일 휴무. 방문 전 재확인하세요."
+      }
+    },
+    {
+      "id": "ph52",
+      "lat": 36.082122934058,
+      "lon": 129.400568172139,
+      "pinBasis": "카카오맵 장소 위치",
+      "name": "무한대서적",
+      "category": "books",
+      "locationText": "경북 포항시 북구 장량로 183 1층",
+      "addressQuery": "경북 포항시 북구 장량로 183 1층 무한대서적",
+      "source": "https://place.map.kakao.com/17792187",
+      "rating": 5,
+      "ratingCount": 3,
+      "ratingSource": "카카오맵",
+      "ratingUrl": "https://place.map.kakao.com/17792187",
+      "ratingChecked": "2026-12-09",
+      "description": "포항 장량동의 지역 서점. 카카오맵 5.0점이지만 후기가 2건으로 적어 평점 표본이 매우 작습니다.",
+      "evidenceSources": [
+        {
+          "type": "카카오맵",
+          "url": "https://place.map.kakao.com/17792187"
+        },
+        {
+          "type": "네이버 검색",
+          "url": "https://search.naver.com/search.naver?query=%EB%AC%B4%ED%95%9C%EB%8C%80%EC%84%9C%EC%A0%81%20%ED%8F%AC%ED%95%AD%20%ED%9B%84%EA%B8%B0%20%EC%9A%B4%EC%98%81%EC%8B%9C%EA%B0%84%20%EB%A9%94%EB%89%B4"
+        }
+      ],
+      "priceInfo": {
+        "label": "이용·가격",
+        "price": "입장료 없음 · 책 가격은 도서별 상이",
+        "source": "https://place.map.kakao.com/17792187",
+        "checked": "2026-12-09",
+        "note": "카카오맵 안내 영업시간은 매일 10:00~22:00. 방문 전 운영 여부를 확인하세요."
+      }
+    },
+    {
+      "id": "ph53",
+      "lat": 36.068788882452,
+      "lon": 129.395002477651,
+      "pinBasis": "카카오맵 장소 위치",
+      "name": "스마일 슈퍼마켓",
+      "category": "books",
+      "locationText": "경북 포항시 북구 삼호로 428 1층",
+      "addressQuery": "경북 포항시 북구 삼호로 428 1층 스마일 슈퍼마켓",
+      "source": "https://place.map.kakao.com/1394822108",
+      "rating": 5,
+      "ratingCount": 1,
+      "ratingSource": "카카오맵",
+      "ratingUrl": "https://place.map.kakao.com/1394822108",
+      "ratingChecked": "2026-12-09",
+      "description": "환호공원 인근의 문구·소품 구경 공간으로 소개된 작은 가게. 카카오맵 5.0점(평가 참여 1건, 후기 11건)이라 평점 표본이 적습니다.",
+      "evidenceSources": [
+        {
+          "type": "카카오맵",
+          "url": "https://place.map.kakao.com/1394822108"
+        },
+        {
+          "type": "네이버 검색",
+          "url": "https://search.naver.com/search.naver?query=%EC%8A%A4%EB%A7%88%EC%9D%BC%20%EC%8A%88%ED%8D%BC%EB%A7%88%EC%BC%93%20%ED%8F%AC%ED%95%AD%20%ED%9B%84%EA%B8%B0%20%EC%9A%B4%EC%98%81%EC%8B%9C%EA%B0%84%20%EB%A9%94%EB%89%B4"
+        }
+      ],
+      "priceInfo": {
+        "label": "이용·가격",
+        "price": "입장료 없음 · 문구·소품 가격은 상품별 상이",
+        "source": "https://place.map.kakao.com/1394822108",
+        "checked": "2026-12-09",
+        "note": "카카오맵 안내 영업시간은 매일 13:00~19:00. 방문 전 운영 여부를 확인하세요."
+      }
+    },
+    {
+      "id": "ph54",
+      "lat": 36.102440204281,
+      "lon": 129.389329816372,
+      "pinBasis": "카카오맵 장소 위치",
+      "name": "알파 한동대점",
+      "category": "books",
+      "locationText": "경북 포항시 북구 흥해읍 한동로 558",
+      "addressQuery": "경북 포항시 북구 흥해읍 한동로 558 알파 한동대점",
+      "source": "https://place.map.kakao.com/1276553273",
+      "rating": 5,
+      "ratingCount": 1,
+      "ratingSource": "카카오맵",
+      "ratingUrl": "https://place.map.kakao.com/1276553273",
+      "ratingChecked": "2026-12-09",
+      "description": "한동대학교 내 문구·사무용품점. 카카오맵 5.0점, 후기 1건으로 평점 표본이 매우 적습니다. 캠퍼스 안 점포이므로 외부 방문객 출입 가능 여부와 운영시간을 학교·매장에 확인하세요.",
+      "evidenceSources": [
+        {
+          "type": "카카오맵",
+          "url": "https://place.map.kakao.com/1276553273"
+        },
+        {
+          "type": "네이버 검색",
+          "url": "https://search.naver.com/search.naver?query=%EC%95%8C%ED%8C%8C%20%ED%95%9C%EB%8F%99%EB%8C%80%EC%A0%90%20%ED%8F%AC%ED%95%AD%20%ED%9B%84%EA%B8%B0%20%EC%9A%B4%EC%98%81%EC%8B%9C%EA%B0%84%20%EB%A9%94%EB%89%B4"
+        }
+      ],
+      "priceInfo": {
+        "label": "이용·가격",
+        "price": "문구·사무용품 상품별 상이",
+        "source": "https://place.map.kakao.com/1276553273",
+        "checked": "2026-12-09",
+        "note": "방문객 출입 가능 여부와 영업시간은 온라인에서 확인되지 않았습니다. 주소: 한동로 558 · 전화 054-260-1258."
+      }
     }
   ]
 }
