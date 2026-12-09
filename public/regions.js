@@ -48,8 +48,9 @@ window.HangeoreumRegions = Object.freeze({
     station: {id: 'pohang-station', name: '포항역', lat: 36.0716052, lon: 129.3419282},
     image: './pohang-card.webp', imageAlt: '노을에 물든 포항 영일대 해상누각과 영일만을 그린 일러스트',
     imageLabel: '포항 상징 일러스트', teaser: '영일만을 품은 항구 도시',
-    introTitle: '포항 뚜벅이 여행', introLine: '포항역에서 바닷가까지 지도로 살펴봐요.',
-    description: '포항역 주변에서 시작해 가 보고 싶은 해안과 시내를 지도에서 찾아보세요.',
-    tags: ['바다', '해안 산책'], dataChecked: '2026-12-09'
+    introTitle: '포항 뚜벅이 여행', introLine: '포항 곳곳의 인기 장소를 지도에서 살펴봐요.',
+    description: '시장과 구룡포, 도심의 맛집·문화 공간을 지도에서 찾아보세요.',
+    tags: ['시장·골목', '맛집·카페·소품샵'], placesFile: './pohang-places.json?v=2',
+    dataChecked: '2026-12-09'
   })
 });
