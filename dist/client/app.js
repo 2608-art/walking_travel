@@ -18,7 +18,7 @@
     ['all', '전체', '🗺️'], ['food', '음식점', '🍽️'],
     ['cafe', '카페', '☕'], ['outdoors', '자연·산책', '🌿'],
     ['culture', '문화·전시', '🏛️'], ['experience', '체험·탑승', '🎟️'],
-    ['market', '시장·간식', '🛍️'], ['books', '책방·소품', '📚']
+    ['market', '시장·간식', '🛍️'], ['books', '책방·문구·소품', '📚']
   ];
   const CATEGORY_COLORS = { food: '#cc6d39', cafe: '#8262b4', outdoors: '#0c8f71', culture: '#4679b8', experience: '#c58b28', market: '#c45868', books: '#8a6a52' };
   const GYEONGJU_THEMES = [
@@ -437,6 +437,12 @@
   }
   function categoryName(cat) { return CATEGORIES.find((x) => x[0] === cat)?.[1] || '장소'; }
   function categoryIcon(cat) { return CATEGORIES.find((x) => x[0] === cat)?.[2] || '📍'; }
+  function isSeaWalkPlace(place) {
+    return place?.hideMapPin === true || (place?.category === 'outdoors' && /해수욕장|해변|해안|바다부채길|해변가|바닷길/.test(place.name || ''));
+  }
+  function displayPlaceName(place) {
+    return isSeaWalkPlace(place) ? '바다 산책' : place?.name || '장소';
+  }
   function placeTimeText(p) {
     if (p?.unrestrictedAccess) return '야외 산책 구간 · 정해진 출입시간 없음' + (p.accessConstraint === 'publicFerry' ? ' · 실제 방문은 여객선 운항·귀항편에 제한됨' : ' (기상·안전 통제는 별도 확인)');
     if (!p?.hours) return '일정 자동 검증용 시간표 미확정 · 아래 조사 내용을 확인하세요';
@@ -578,7 +584,7 @@
     state.destinationTab = 'routes';
     nav('destination');
   }
-  function destinationPlaceCard(p) { return '<button class="discovery-card" data-open-place="' + esc(p.id) + '">' + placeVisual(p) + '<strong>' + esc(p.name) + '</strong><small>' + esc(categoryName(p.category)) + '</small>' + reservationCardHtml(p) + '</button>'; }
+  function destinationPlaceCard(p) { return '<button class="discovery-card" data-open-place="' + esc(p.id) + '">' + placeVisual(p) + '<strong>' + esc(displayPlaceName(p)) + '</strong><small>' + esc(categoryName(p.category)) + '</small>' + reservationCardHtml(p) + '</button>'; }
   function renderDestination() {
     if(state.themeCandidateMap){state.themeCandidateMap.remove();state.themeCandidateMap=null;}
     const region=REGIONS.find(x=>x.id===state.region)||REGIONS[0];
@@ -653,7 +659,7 @@
     const tab=state.placeTab||'intro';
     const media=window.HANGEORUM_PLACE_MEDIA?.[p.id]||window.HANGEORUM_PLACE_EXAMPLE_MEDIA?.[p.id];
     const photoSource=activeRegion.id!=='mokpo'&&media?.source?`<p class="small">${media.kind==='example'?'예시 사진 · 실제 장소 아님':'실제 사진'} · ${esc(media.credit)} · <a href="${esc(media.source)}" target="_blank" rel="noopener noreferrer">사진 원본</a> · <a href="${esc(media.licenseUrl||'./assets/photos/README.md')}" target="_blank" rel="noopener noreferrer">이용 조건</a></p>`:'';
-    $('#main').innerHTML=`<section class="place-page"><div class="place-cover">${placeVisual(p)}<button class="round-control" id="place-back" aria-label="이전 화면">‹</button></div><div class="place-page-body"><span class="eyebrow">${esc(categoryName(p.category))}</span><h1>${esc(p.name)}</h1><p class="place-address">⌖ ${esc(p.locationText||'위치 확인 필요')}</p>${photoSource}${p.rating!=null?`<p class="place-rating">${esc(p.ratingSource||'카카오맵')} ${esc(p.rating.toFixed(1))} / 5 · 평가 ${esc(p.ratingCount)}건 · ${esc(p.ratingChecked||activeRegion.dataChecked)} 조사 ${p.ratingUrl?`· <a href="${esc(p.ratingUrl)}" target="_blank" rel="noopener noreferrer">평점 출처 ↗</a>`:''}</p>`:''}<div class="place-quick-actions"><button id="place-see-map">${uiIcon('location')}지도 위치</button><button id="place-plan">${uiIcon('plan')}계획표 열기</button>${p.source?`<a href="${esc(p.source)}" target="_blank" rel="noopener noreferrer">${uiIcon('external')}장소 정보</a>`:''}</div>
+    $('#main').innerHTML=`<section class="place-page"><div class="place-cover">${placeVisual(p)}<button class="round-control" id="place-back" aria-label="이전 화면">‹</button></div><div class="place-page-body"><span class="eyebrow">${esc(categoryName(p.category))}</span><h1>${esc(displayPlaceName(p))}</h1><p class="place-address">⌖ ${esc(p.locationText||'위치 확인 필요')}</p>${photoSource}${p.rating!=null?`<p class="place-rating">${esc(p.ratingSource||'카카오맵')} ${esc(p.rating.toFixed(1))} / 5 · 평가 ${esc(p.ratingCount)}건 · ${esc(p.ratingChecked||activeRegion.dataChecked)} 조사 ${p.ratingUrl?`· <a href="${esc(p.ratingUrl)}" target="_blank" rel="noopener noreferrer">평점 출처 ↗</a>`:''}</p>`:''}<div class="place-quick-actions"><button id="place-see-map">${uiIcon('location')}지도 위치</button><button id="place-plan">${uiIcon('plan')}계획표 열기</button>${p.source?`<a href="${esc(p.source)}" target="_blank" rel="noopener noreferrer">${uiIcon('external')}장소 정보</a>`:''}</div>
       <div class="city-tabs" role="tablist" aria-label="장소 상세 정보"><button role="tab" aria-selected="${tab==='intro'}" data-place-tab="intro">방문 안내</button><button role="tab" aria-selected="${tab==='hours'}" data-place-tab="hours">운영시간</button><button role="tab" aria-selected="${tab==='related'}" data-place-tab="related">함께 둘러보기</button></div>
       <div class="place-tab-content">${tab==='intro'?`${priceHtml(p)}${p.description?`<p>${esc(p.description)}</p>`:''}<div class="travel-note">${turtlePose('rest','잠시 쉬는 거북이')}<div><h2>여기서 잠깐!</h2><p>${esc((p.hours||p.unrestrictedAccess)?placeTimeText(p):p.scheduleText||'방문 가능한 시간은 아직 확인 중이에요. 운영시간 탭에서 조사 내용을 확인해 주세요.')}</p>${p.hours?.note?`<p>${esc(p.hours.note)}</p>`:''}</div></div>${p.mapPinBasis?`<p class="small">지도 표시점: ${esc(p.mapPinBasis)}. 실제 출입구와 보행 시작점은 따로 확인해 주세요.</p>`:''}${soloHtml(p)}${reservationHtml(p)}<h2>같은 취향의 장소</h2><div class="discovery-grid">${related.map(destinationPlaceCard).join('')}</div>`:tab==='hours'?`<h2>방문 전 확인해 주세요</h2>${scheduleHtml(p)}<p class="small">기본 조사 ${esc(activeRegion.dataChecked)}${p.mapWeekChecked?' · 주간표 확인 '+esc(p.mapWeekChecked):''}. 당일 변경은 장소 안내에서 확인해 주세요.</p>`:`<h2>같은 취향의 장소</h2><p class="small">같은 유형으로 묶은 장소예요. 이동 거리는 지도에서 확인해 주세요.</p><div class="discovery-grid">${related.map(destinationPlaceCard).join('')}</div>`}</div>
       <button class="btn btn-primary place-main-cta" id="place-map-cta">⌖ 지도로 보기</button></div></section>`;
@@ -683,7 +689,7 @@
 
   function bindRegionMapControls(region, list) {
     $('#recenter').onclick = () => {
-      const points = region.id === 'gyeongju' ? list.filter(hasPin).map(pinPoint) : [];
+      const points = region.id === 'gyeongju' ? list.filter((place)=>hasPin(place)&&!place.hideMapPin).map(pinPoint) : [];
       if (points.length && state.mapProvider === 'leaflet') state.map?.fitBounds(points, {padding:[25,25]});
       else if (state.mapProvider === 'kakao') {
         state.map?.setCenter(kakaoPoint(...region.center));
@@ -727,7 +733,7 @@
     const plannedIds=new Set(plannedVisits.map(({entry})=>entry.placeId).filter(Boolean));
     const customPlanPlaces=showPlan ? plannedVisits.filter(({entry})=>!entry.placeId && hasPin(entry)).map(({minute,entry})=>({...entry,id:'plan-custom-'+minute,name:entryLabel(entry),category:'custom',planMinute:minute,locationText:entry.locationText||hhmm(minute)+' 계획표 장소'})) : [];
     state.customMapPlaces=new Map(customPlanPlaces.map((place)=>[place.id,place]));
-    const list=state.places.filter((p)=>!state.categories.size || state.categories.has(p.category) || (showPlan && plannedIds.has(p.id))).concat(customPlanPlaces);
+    const list=state.places.filter((p)=>!state.categories.size || state.categories.has(p.category) || (showPlan && plannedIds.has(p.id))).map((place)=>isSeaWalkPlace(place)?{...place,name:displayPlaceName(place),hideMapPin:true}:place).concat(customPlanPlaces);
     const chosen = CATEGORIES.filter(([id]) => state.categories.has(id)).map(([, label]) => label).concat(showPlan?['시간표 장소']:[]);
     const resultLabel = chosen.length === 0 ? '전체' : chosen.length <= 2 ? chosen.join('·') : '선택한 분류 ' + chosen.length + '개';
     resetRegionMap();
@@ -735,7 +741,7 @@
       <div class="explore-topbar"><button class="round-control" id="region-back" aria-label="${esc(region.name)} 소개로">${uiIcon('back')}</button><h1>${esc(region.name)} 한 바퀴</h1><div class="view-switch" aria-label="탐색 방식"><button data-map-display="map" class="${state.mapDisplay==='map'?'active':''}" aria-pressed="${state.mapDisplay==='map'}">지도</button><button data-map-display="list" class="${state.mapDisplay==='list'?'active':''}" aria-pressed="${state.mapDisplay==='list'}">목록</button></div></div>
       <div class="explore-workspace"><div class="explore-search">${regionMapSearch(region)}<div class="filter-strip" aria-label="장소 유형 여러 개 선택 가능">${CATEGORIES.map(([id,label,emoji])=>{const active=id==='all'?!state.categories.size:state.categories.has(id);return `<button class="filter-chip ${active?'active':''}" data-category="${id}" aria-pressed="${active}"><span aria-hidden="true">${emoji}</span> ${label}</button>`+(id==='all'?`<button class="filter-chip ${showPlan?'active':''}" data-category="plan" aria-pressed="${showPlan}">🗓️ 시간표 장소</button>`:'');}).join('')}</div></div>
       ${regionMapFrame(region)}
-      <aside class="explore-sheet"><span class="sheet-handle" aria-hidden="true"></span><div class="explore-sheet-title"><div><span class="eyebrow">발걸음이 닿는 곳</span><h2>${esc(resultLabel==='전체'?region.name+'의 장소':resultLabel)} <small>${list.length}</small></h2></div><span class="small" id="pin-count">지도 핀 ${list.filter(hasPin).length}곳</span></div><div class="place-list">${list.length?list.map(p=>`<div class="place-row"><button type="button" class="place-row-main" data-place="${p.id}" aria-label="${esc(p.name)} ${hasPin(p)?'지도 위치 보기, 다시 누르면 설명 보기':'지도 위치 확인 중, 설명은 오른쪽 화살표'}">${placeVisual(p,true)}<span class="place-row-copy"><small class="place-row-category">${p.planMinute!=null?'직접 입력 · '+esc(hhmm(p.planMinute)):esc(categoryName(p.category))}</small><strong>${esc(p.name)}</strong><small>${esc(p.locationText||'위치 확인 필요')}</small>${p.planMinute!=null?'':reservationCardHtml(p)}</span></button><button type="button" class="place-row-open" data-open-map-place="${p.id}" aria-label="${esc(p.name)} ${p.planMinute!=null?'계획표에서 수정':'설명 보기'}"><span class="row-chevron" aria-hidden="true">›</span></button></div>`).join(''):'<p class="small">표시할 장소가 없습니다. 시간표 장소는 계획표에 장소를 넣으면 나타납니다.</p>'}</div><p class="map-evidence">지도 핀은 대표 위치예요. 실제 출입구는 방문 전 확인해 주세요.</p><div class="explore-actions"><button class="btn btn-outline" id="go-plan">${uiIcon('plan')} 직접 계획</button><button class="btn btn-primary" id="go-routes">${uiIcon('map')} 추천 루트</button></div></aside></div></section>`;
+      <aside class="explore-sheet"><span class="sheet-handle" aria-hidden="true"></span><div class="explore-sheet-title"><div><span class="eyebrow">발걸음이 닿는 곳</span><h2>${esc(resultLabel==='전체'?region.name+'의 장소':resultLabel)} <small>${list.length}</small></h2></div><span class="small" id="pin-count">지도 핀 ${list.filter((place)=>hasPin(place)&&!place.hideMapPin).length}곳</span></div><div class="place-list">${list.length?list.map(p=>`<div class="place-row"><button type="button" class="place-row-main" data-place="${p.id}" aria-label="${esc(p.name)} ${hasPin(p)?'지도 위치 보기, 다시 누르면 설명 보기':'지도 위치 확인 중, 설명은 오른쪽 화살표'}">${placeVisual(p,true)}<span class="place-row-copy"><small class="place-row-category">${p.planMinute!=null?'직접 입력 · '+esc(hhmm(p.planMinute)):esc(categoryName(p.category))}</small><strong>${esc(p.name)}</strong><small>${esc(p.locationText||'위치 확인 필요')}</small>${p.planMinute!=null?'':reservationCardHtml(p)}</span></button><button type="button" class="place-row-open" data-open-map-place="${p.id}" aria-label="${esc(p.name)} ${p.planMinute!=null?'계획표에서 수정':'설명 보기'}"><span class="row-chevron" aria-hidden="true">›</span></button></div>`).join(''):'<p class="small">표시할 장소가 없습니다. 시간표 장소는 계획표에 장소를 넣으면 나타납니다.</p>'}</div><p class="map-evidence">지도 핀은 대표 위치예요. 실제 출입구는 방문 전 확인해 주세요.</p><div class="explore-actions"><button class="btn btn-outline" id="go-plan">${uiIcon('plan')} 직접 계획</button><button class="btn btn-primary" id="go-routes">${uiIcon('map')} 추천 루트</button></div></aside></div></section>`;
     initHomeMap(list,showPlan?plannedVisits:[]);
     $('#region-back').onclick=()=>nav('destination');
     $('#go-plan').onclick=()=>nav('plan');$('#go-routes').onclick=()=>nav('routes');
@@ -768,7 +774,7 @@
   }
   async function initHomeMap(list,plannedVisits=[]) {
     const container = $('#map');
-    const pinned = list.filter(hasPin);
+    const pinned = list.filter((place)=>hasPin(place)&&!place.hideMapPin);
     if (!navigator.onLine) { container.innerHTML = '<div class="empty-state" style="margin:20px">지도는 인터넷에 연결하면 볼 수 있습니다.</div>'; return; }
     if (!window.L || container !== $('#map')) return;
     const map = L.map('map', { zoomControl: false }).setView(state.mapCenter, state.mapZoom);
@@ -784,7 +790,7 @@
     });
     const planGroups=new Map();
     plannedVisits.forEach(({minute,number,entry,place})=>{
-      if (isLodgingPoint(place)) return;
+      if (isLodgingPoint(place)||isSeaWalkPlace(place)) return;
       const point=pinPoint(place); if (!point) return;
       const key=point.join(',');
       if (!planGroups.has(key)) planGroups.set(key,{point,labels:[],place});
@@ -806,7 +812,7 @@
   }
   async function geocodeAddressPlaces(list, map, colors, container) {
     const geocoder = new kakao.maps.services.Geocoder();
-    for (const p of list.filter((item) => !hasPin(item) && item.addressQuery)) {
+    for (const p of list.filter((item) => !hasPin(item) && !item.hideMapPin && item.addressQuery)) {
       if (container !== $('#map')) return;
       let hit = geocodeCache[p.addressQuery];
       if (!hit) {
@@ -826,7 +832,7 @@
       const marker = L.circleMarker([lat, lon], { radius: 7, weight: 2, color: '#fff', fillColor: colors[p.category] || '#123348', fillOpacity: .95 }).addTo(map);
       marker.bindTooltip(esc(p.name + ' · 건물 주소 위치')); marker.on('click', () => openMapQuickAdd(p));
       state.mapMarkers.set(p.id, marker);
-      if ($('#pin-count')) $('#pin-count').textContent = '지도 핀 ' + list.filter(hasPin).length + '곳';
+      if ($('#pin-count')) $('#pin-count').textContent = '지도 핀 ' + list.filter((place)=>hasPin(place)&&!place.hideMapPin).length + '곳';
     }
   }
   function focusMapPlace(id) {
