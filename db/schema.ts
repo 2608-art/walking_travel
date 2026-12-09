@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, real, index } from 'drizzle-orm/sqlite-core';
 import { sql } from 'drizzle-orm';
 
 export const walkRoutes = sqliteTable('walk_routes', {
@@ -18,3 +18,26 @@ export const apiUsage = sqliteTable('api_usage', {
   dayKind: text('day_kind').primaryKey(),
   calls: integer('calls').notNull().default(0),
 });
+
+export const accountSessions = sqliteTable('account_sessions', {
+  tokenHash: text('token_hash').primaryKey(),
+  subject: text('subject').notNull(),
+  email: text('email').notNull(),
+  expiresAt: integer('expires_at').notNull(),
+}, table => [index('account_sessions_expiry').on(table.expiresAt)]);
+
+export const accountLodgings = sqliteTable('account_lodgings', {
+  id: text('id').primaryKey(),
+  owner: text('owner').notNull(),
+  name: text('name').notNull(),
+  address: text('address').notNull(),
+  lat: real('lat').notNull(),
+  lon: real('lon').notNull(),
+  addedAt: text('added_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+}, table => [index('account_lodgings_owner').on(table.owner, table.addedAt)]);
+
+export const accountLoginChallenges = sqliteTable('account_login_challenges', {
+  tokenHash: text('token_hash').primaryKey(),
+  nonce: text('nonce').notNull(),
+  expiresAt: integer('expires_at').notNull(),
+}, table => [index('account_login_challenges_expiry').on(table.expiresAt)]);

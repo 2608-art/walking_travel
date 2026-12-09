@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./styles.css?v=28">
   <link rel="stylesheet" href="./mascot.css">
   <link rel="stylesheet" href="./diary.css?v=7">
-  <link rel="stylesheet" href="./design-system.css?v=22">
+  <link rel="stylesheet" href="./design-system.css?v=23">
   <link rel="stylesheet" href="./trip-budget.css?v=2">
   <link rel="preload" href="./assets/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/Cafe24Dongdong.woff2" as="font" type="font/woff2" crossorigin>
@@ -35,7 +35,8 @@
   <script src="./trip-budget-ui.js?v=1" defer></script>
   <script src="./trip-spending.js?v=1" defer></script>
   <script src="./trip-spending-ui.js?v=1" defer></script>
-  <script src="./app.js?v=105" defer></script>
+  <script src="./account-lodgings.js?v=1" defer></script>
+  <script src="./app.js?v=106" defer></script>
 </head>
 <body>
   <div id="app">
@@ -43,6 +44,7 @@
       <a class="brand" href="/" aria-label="한걸음 홈으로 이동"><img class="brand-logo" src="./assets/brand/header-logo.png" width="150" height="50" alt="" fetchpriority="high"></a>
       <span class="header-tag">내 속도로 짜는 하루</span>
       <span id="connection" class="connection" aria-live="polite">연결 확인 중</span>
+      <button type="button" class="btn btn-outline lodging-open" id="open-lodgings">내 숙소</button>
     </header>
     <main id="main" tabindex="-1"></main>
     <nav class="bottom-nav" aria-label="주요 메뉴">
@@ -53,6 +55,13 @@
     </nav>
   </div>
   <div id="modal-root"></div>
+  <dialog id="lodging-dialog" class="modal lodging-dialog" aria-labelledby="lodging-title">
+    <form method="dialog" class="lodging-dialog-head">
+      <h2 id="lodging-title">내 숙소</h2>
+      <button class="btn btn-outline" type="submit">닫기</button>
+    </form>
+    <div id="lodging-dialog-body"></div>
+  </dialog>
   <div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

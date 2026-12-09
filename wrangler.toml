@@ -11,3 +11,7 @@ binding = "DB"
 database_name = "onestep-routes"
 database_id = "866a6a07-f854-4f70-ae06-46562ab349b7"
 migrations_dir = "drizzle"
+
+[vars]
+GOOGLE_AUTH_ORIGIN = "https://onestep.dayess.win"
+GOOGLE_CLIENT_ID = "304203450213-c30emi6oiorlmef1b91um7amnj4bj972.apps.googleusercontent.com"
