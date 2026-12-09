@@ -40,7 +40,7 @@ window.HangeoreumRegions = Object.freeze({
     imageLabel: '대전 상징 일러스트', teaser: '대전역에서 원도심으로',
     introTitle: '대전 뚜벅이 여행', introLine: '원도심 골목부터 대청호와 과학 명소까지 살펴봐요.',
     description: '시장과 빵집, 과학관과 미술관 등 대전 곳곳의 여행지를 지도에서 찾아보세요.',
-    tags: ['빵·시장', '과학·문화'], homeIcon: 'location', placesFile: './daejeon-places.json?v=3', initialMapMaxZoom: 12, dataChecked: '2026-12-09'
+    tags: ['빵·시장', '과학·문화'], homeIcon: 'location', placesFile: './daejeon-places.json?v=4', initialMapMaxZoom: 12, dataChecked: '2026-12-09'
   }),
   pohang: Object.freeze({
     id: 'pohang', name: '포항', province: '경상북도',
