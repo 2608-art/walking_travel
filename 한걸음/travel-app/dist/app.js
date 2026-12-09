@@ -9,6 +9,8 @@
   const requestedTab = searchParams.get('tab');
   const activeRegion = REGIONS.find((region) => region.id === requestedRegion) || REGIONS[0];
   if (!activeRegion) throw Error('지역 설정을 불러오지 못했습니다.');
+  const initialView = activeRegion.mapOnly || requestedView === 'map' ? 'region'
+    : requestedView === 'routes' ? 'routes' : requestedView === 'destination' ? 'destination' : 'home';
   const REGION_CENTER = activeRegion.center;
   const STATION = activeRegion.station;
   const CATEGORIES = [
@@ -311,7 +313,7 @@
   function toast(message) { const el = $('#toast'); if (!el) return; el.textContent = message; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3600); }
   const storedPlans = load(STORAGE_SAVED, []);
   const state = {
-    places: [], lodgings: [], gyeongjuRoutes:null, view: requestedView === 'routes' ? 'routes' : requestedView === 'destination' ? 'destination' : 'home', region: activeRegion.id, destinationTab: requestedTab === 'themes' && activeRegion.id === 'gyeongju' ? 'themeDraft' : 'routes', themeCandidateMap:null, categories: new Set(), selected: null, mapDisplay:'map', mapLocked:false, homeMood:'all',
+    places: [], lodgings: [], gyeongjuRoutes:null, view: initialView, region: activeRegion.id, destinationTab: requestedTab === 'themes' && activeRegion.id === 'gyeongju' ? 'themeDraft' : 'routes', themeCandidateMap:null, categories: new Set(), selected: null, mapDisplay:'map', mapLocked:false, homeMood:'all',
     mapCenter: REGION_CENTER, mapZoom: 13, map: null, mapProvider: null, mapLine: null, resultMap:null, planMap:null, planAudit:{key:'',status:'idle',legs:[],visitIssues:[]}, mapFocusedPlace:null, mapMarkers:new Map(), customMapPlaces:new Map(),
     draft: load(STORAGE_DRAFT, null) || { id: null, title: '나의 ' + activeRegion.name + ' 하루', date: today(), start: '09:00', end: '24:00', origin: null, theme:'balanced', mealTimes:[], solo:false, entries: {}, pending:[] },
     saved: load(STORAGE_SAVED, []),
@@ -498,6 +500,27 @@
   }
   const HOME_MOODS=[['all','전체'],['sea','바다'],['history','역사·골목'],['shops','책방·소품'],['cafe','여유']];
   const THEME_ICONS={first:'first',history:'culture',sea:'sea',shops:'books',food:'food',cafe:'cafe',oldtown:'culture',seosandong:'outdoors',gatbawi:'culture',peace:'sea',samhakdo:'experience',cafeWalk:'cafe'};
+  function destinationTile(region) {
+    const {mapOnly, name, id, province, teaser} = region;
+    const label = mapOnly ? name + ' 지도 보기' : name + ' 여행지 소개 보기';
+    const picture = mapOnly
+      ? uiIcon('map', 'destination-map-icon')
+      : `<img src="${esc(region.image)}" alt="${esc(region.imageAlt)}" loading="eager">`;
+    const stamp = mapOnly ? 'location' : state.homeMood === 'all' ? 'sea' : THEME_ICONS[state.homeMood];
+    const tags = region.tags?.map(tag => `<span>${esc(tag)}</span>`).join('');
+    const caption = mapOnly ? '지도 보기' : `${region.themeCount}가지 테마로 만나는 ${name}`;
+    return `<button type="button" class="destination-tile" data-region="${esc(id)}" aria-label="${esc(label)}">
+      <div class="destination-picture${mapOnly ? ' destination-map-picture' : ''}">
+        ${picture}<span class="picture-label">${esc(province)}</span>
+        <span class="picture-stamp" aria-hidden="true">${uiIcon(stamp)}</span>
+      </div>
+      <span class="destination-copy">
+        <strong>${esc(name)}</strong><small>${esc(teaser)}</small>
+        ${tags ? `<span class="destination-tags">${tags}</span>` : ''}
+        <span class="destination-meta">${uiIcon('map')} ${esc(caption)} <span aria-hidden="true">${uiIcon('arrow')}</span></span>
+      </span>
+    </button>`;
+  }
   function renderHome() {
     const available=REGIONS;
     $('#main').innerHTML=`<section class="page destination-page">
@@ -505,12 +528,12 @@
       <form class="destination-search" id="destination-search">${uiIcon('search')}<input id="destination-query" aria-label="여행지 또는 장소 검색" placeholder="여행지, 장소를 검색해 보세요" autocomplete="off"><button type="submit" aria-label="검색">${uiIcon('arrow')}</button></form>
       <div class="home-moods" aria-label="여행 취향">${HOME_MOODS.map(([id,label])=>`<button type="button" data-home-mood="${id}" class="${state.homeMood===id?'active':''}" aria-pressed="${state.homeMood===id}">${label}</button>`).join('')}</div>
       <div class="diary-section-head"><div><span class="eyebrow">한걸음의 여행지</span><h2>마음이 머무는 곳</h2></div><span class="small">${available.map(x=>esc(x.name)).join(' · ')}</span></div>
-      <div class="home-discover-layout"><div class="destination-grid ${available.length===1?'is-single':''}">${available.map(x=>`<button type="button" class="destination-tile" data-region="${esc(x.id)}" aria-label="${esc(x.name)} 여행지 소개 보기"><div class="destination-picture"><img src="${esc(x.image)}" alt="${esc(x.imageAlt)}" loading="eager"><span class="picture-label">${esc(x.province)}</span><span class="picture-stamp" aria-hidden="true">${uiIcon(state.homeMood==='all'?'sea':THEME_ICONS[state.homeMood])}</span></div><span class="destination-copy"><strong>${esc(x.name)}</strong><small>${esc(x.teaser)}</small><span class="destination-tags">${x.tags.map(tag=>`<span>${esc(tag)}</span>`).join('')}</span><span class="destination-meta">${uiIcon('map')} ${x.themeCount}가지 테마로 만나는 ${esc(x.name)} <span aria-hidden="true">${uiIcon('arrow')}</span></span></span></button>`).join('')}</div>
+      <div class="home-discover-layout"><div class="destination-grid ${available.length===1?'is-single':''}">${available.map(destinationTile).join('')}</div>
       </div>
       <p class="home-footnote">한 도시씩, 차곡차곡. 걷기 좋은 여행지를 함께 채워갈게요.<span class="photo-attribution">앱에 사용한 <a href="./assets/photos/README.md" target="_blank" rel="noopener">여행지 사진 출처와 이용 조건</a></span></p></section>`;
-    document.querySelectorAll('[data-region]').forEach(b=>b.onclick=()=>{const region=REGIONS.find(x=>x.id===b.dataset.region);if(region)showRegionIntro(region);});
+    document.querySelectorAll('[data-region]').forEach(b=>b.onclick=()=>{const region=REGIONS.find(x=>x.id===b.dataset.region);if(region)openRegion(region);});
     document.querySelectorAll('[data-home-mood]').forEach(b=>b.onclick=()=>{state.homeMood=b.dataset.homeMood;renderHome();});
-    $('#destination-search').onsubmit=e=>{e.preventDefault();const q=$('#destination-query').value.trim();if(!q)return;const region=available.find(x=>x.name.includes(q)||x.teaser.includes(q));if(region){showRegionIntro(region);return;}const p=state.places.find(x=>x.name.includes(q));if(p){state.selected=p.id;state.placeTab='intro';state.placeBack='home';nav('place');}else toast('현재 선택한 지역에서 일치하는 장소를 찾지 못했어요.');};
+    $('#destination-search').onsubmit=e=>{e.preventDefault();const q=$('#destination-query').value.trim();if(!q)return;const region=available.find(x=>x.name.includes(q)||x.teaser.includes(q));if(region){openRegion(region);return;}const p=state.places.find(x=>x.name.includes(q));if(p){state.selected=p.id;state.placeTab='intro';state.placeBack='home';nav('place');}else toast('현재 선택한 지역에서 일치하는 장소를 찾지 못했어요.');};
   }
   function evidenceLink(url, label='근거 확인 ↗') {
     return /^https?:\/\//.test(url || '') ? '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>' : '';
@@ -547,7 +570,16 @@
     overlay.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();dismiss();} if(e.key==='Tab'){const controls=[...overlay.querySelectorAll('button,a[href]')]; const first=controls[0],last=controls.at(-1);if(e.shiftKey && document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey && document.activeElement===last){e.preventDefault();first.focus();}}};
     $('#modal-root').appendChild(overlay);overlay.querySelector('[data-reservation-cancel]').focus();
   }
-  function showRegionIntro(region) { if(region.id!==activeRegion.id){location.href='./?region='+encodeURIComponent(region.id)+'&view=destination';return;} state.region=region.id; state.destinationTab='routes'; nav('destination'); }
+  function openRegion(region) {
+    if (region.id !== activeRegion.id || region.mapOnly) {
+      const params = new URLSearchParams({region: region.id, view: region.mapOnly ? 'map' : 'destination'});
+      location.href = './?' + params;
+      return;
+    }
+    state.region = region.id;
+    state.destinationTab = 'routes';
+    nav('destination');
+  }
   function destinationPlaceCard(p) { return '<button class="discovery-card" data-open-place="' + esc(p.id) + '">' + placeVisual(p) + '<strong>' + esc(p.name) + '</strong><small>' + esc(categoryName(p.category)) + '</small>' + reservationCardHtml(p) + '</button>'; }
   function renderDestination() {
     if(state.themeCandidateMap){state.themeCandidateMap.remove();state.themeCandidateMap=null;}
@@ -633,28 +665,28 @@
     document.querySelectorAll('[data-place-tab]').forEach(b=>b.onclick=()=>{state.placeTab=b.dataset.placeTab;renderPlacePage();});
     document.querySelectorAll('[data-open-place]').forEach(b=>b.onclick=()=>{state.selected=b.dataset.openPlace;state.placeTab='intro';renderPlacePage();window.scrollTo(0,0);});
   }
-  function renderRegionMap() {
-    closeMapQuickAdd();
-    const region = REGIONS.find((x) => x.id === state.region) || REGIONS[0];
-    const plannedVisits=Object.entries(state.draft.entries || {}).sort(([a],[b])=>Number(a)-Number(b)).map(([at,entry],index)=>({minute:Number(at),number:index+1,entry,place:entryPlace(entry)||entry}));
-    const showPlan=state.categories.has('plan');
-    const plannedIds=new Set(plannedVisits.map(({entry})=>entry.placeId).filter(Boolean));
-    const customPlanPlaces=showPlan ? plannedVisits.filter(({entry})=>!entry.placeId && hasPin(entry)).map(({minute,entry})=>({...entry,id:'plan-custom-'+minute,name:entryLabel(entry),category:'custom',planMinute:minute,locationText:entry.locationText||hhmm(minute)+' 계획표 장소'})) : [];
-    state.customMapPlaces=new Map(customPlanPlaces.map((place)=>[place.id,place]));
-    const list=state.places.filter((p)=>!state.categories.size || state.categories.has(p.category) || (showPlan && plannedIds.has(p.id))).concat(customPlanPlaces);
-    const chosen = CATEGORIES.filter(([id]) => state.categories.has(id)).map(([, label]) => label).concat(showPlan?['시간표 장소']:[]);
-    const resultLabel = chosen.length === 0 ? '전체' : chosen.length <= 2 ? chosen.join('·') : '선택한 분류 ' + chosen.length + '개';
+  function regionMapSearch(region) {
+    return `<form id="map-search-form" class="explore-search-form">${uiIcon('search')}<input id="map-search" aria-label="장소 또는 주소 검색" autocomplete="off" placeholder="${esc(region.name)}의 장소, 주소 검색"><button type="submit" aria-label="검색">${uiIcon('arrow')}</button></form>`;
+  }
+
+  function regionMapFrame(region) {
+    return `<div class="explore-map ${state.mapLocked?'map-is-locked':''}"><div id="map" role="region" aria-label="${esc(region.name)} 지도"></div><button type="button" class="map-lock-control" id="map-lock" aria-pressed="${state.mapLocked}" aria-label="${state.mapLocked?'지도 고정 해제':'지도 고정'}" title="${state.mapLocked?'지도 고정 해제':'지도 고정'}">${state.mapLocked?'🔒':'🔓'}</button><button class="round-control recenter-control" id="recenter" aria-label="${esc(region.name)} 중심으로 돌아가기" title="${esc(region.name)} 중심으로 돌아가기" ${state.mapLocked?'disabled':''}>${uiIcon('target')}</button><span class="map-location-label">${uiIcon('location')} ${esc(region.name)}</span></div>`;
+  }
+
+  function resetRegionMap() {
     if (state.mapProvider === 'leaflet') state.map?.remove();
     state.map = null; state.mapProvider = null; state.mapFocusedPlace = null; state.mapMarkers = new Map();
-    $('#main').innerHTML=`<section class="explore-page ${state.mapDisplay==='list'?'list-mode':''}">
-      <div class="explore-topbar"><button class="round-control" id="region-back" aria-label="${esc(region.name)} 소개로">${uiIcon('back')}</button><h1>${esc(region.name)} 한 바퀴</h1><div class="view-switch" aria-label="탐색 방식"><button data-map-display="map" class="${state.mapDisplay==='map'?'active':''}" aria-pressed="${state.mapDisplay==='map'}">지도</button><button data-map-display="list" class="${state.mapDisplay==='list'?'active':''}" aria-pressed="${state.mapDisplay==='list'}">목록</button></div></div>
-      <div class="explore-workspace"><div class="explore-search"><form id="map-search-form" class="explore-search-form">${uiIcon('search')}<input id="map-search" aria-label="장소 또는 주소 검색" autocomplete="off" placeholder="${esc(region.name)}의 장소, 주소 검색"><button type="submit" aria-label="검색">${uiIcon('arrow')}</button></form><div class="filter-strip" aria-label="장소 유형 여러 개 선택 가능">${CATEGORIES.map(([id,label,emoji])=>{const active=id==='all'?!state.categories.size:state.categories.has(id);return `<button class="filter-chip ${active?'active':''}" data-category="${id}" aria-pressed="${active}"><span aria-hidden="true">${emoji}</span> ${label}</button>`+(id==='all'?`<button class="filter-chip ${showPlan?'active':''}" data-category="plan" aria-pressed="${showPlan}">🗓️ 시간표 장소</button>`:'');}).join('')}</div></div>
-      <div class="explore-map ${state.mapLocked?'map-is-locked':''}"><div id="map"></div><button type="button" class="map-lock-control" id="map-lock" aria-pressed="${state.mapLocked}" aria-label="${state.mapLocked?'지도 고정 해제':'지도 고정'}" title="${state.mapLocked?'지도 고정 해제':'지도 고정'}">${state.mapLocked?'🔒':'🔓'}</button><button class="round-control recenter-control" id="recenter" aria-label="${esc(region.name)} 중심으로 돌아가기" title="${esc(region.name)} 중심으로 돌아가기" ${state.mapLocked?'disabled':''}>${uiIcon('target')}</button><span class="map-location-label">${uiIcon('location')} ${esc(region.name)}</span></div>
-      <aside class="explore-sheet"><span class="sheet-handle" aria-hidden="true"></span><div class="explore-sheet-title"><div><span class="eyebrow">발걸음이 닿는 곳</span><h2>${esc(resultLabel==='전체'?region.name+'의 장소':resultLabel)} <small>${list.length}</small></h2></div><span class="small" id="pin-count">지도 핀 ${list.filter(hasPin).length}곳</span></div><div class="place-list">${list.length?list.map(p=>`<div class="place-row"><button type="button" class="place-row-main" data-place="${p.id}" aria-label="${esc(p.name)} ${hasPin(p)?'지도 위치 보기, 다시 누르면 설명 보기':'지도 위치 확인 중, 설명은 오른쪽 화살표'}">${placeVisual(p,true)}<span class="place-row-copy"><small class="place-row-category">${p.planMinute!=null?'직접 입력 · '+esc(hhmm(p.planMinute)):esc(categoryName(p.category))}</small><strong>${esc(p.name)}</strong><small>${esc(p.locationText||'위치 확인 필요')}</small>${p.planMinute!=null?'':reservationCardHtml(p)}</span></button><button type="button" class="place-row-open" data-open-map-place="${p.id}" aria-label="${esc(p.name)} ${p.planMinute!=null?'계획표에서 수정':'설명 보기'}"><span class="row-chevron" aria-hidden="true">›</span></button></div>`).join(''):'<p class="small">표시할 장소가 없습니다. 시간표 장소는 계획표에 장소를 넣으면 나타납니다.</p>'}</div><p class="map-evidence">지도 핀은 대표 위치예요. 실제 출입구는 방문 전 확인해 주세요.</p><div class="explore-actions"><button class="btn btn-outline" id="go-plan">${uiIcon('plan')} 직접 계획</button><button class="btn btn-primary" id="go-routes">${uiIcon('map')} 추천 루트</button></div></aside></div></section>`;
-    initHomeMap(list,showPlan?plannedVisits:[]);
-    $('#region-back').onclick=()=>nav('destination');
-    $('#go-plan').onclick=()=>nav('plan');$('#go-routes').onclick=()=>nav('routes');
-    $('#recenter').onclick=()=>{const points=region.id==='gyeongju'?list.filter(hasPin).map(pinPoint):[];if(points.length && state.mapProvider==='leaflet')state.map?.fitBounds(points,{padding:[25,25]});else if(state.mapProvider==='kakao'){state.map?.setCenter(kakaoPoint(...region.center));state.map?.setLevel(kakaoLevel(13));}else state.map?.setView(region.center,13);};
+  }
+
+  function bindRegionMapControls(region, list) {
+    $('#recenter').onclick = () => {
+      const points = region.id === 'gyeongju' ? list.filter(hasPin).map(pinPoint) : [];
+      if (points.length && state.mapProvider === 'leaflet') state.map?.fitBounds(points, {padding:[25,25]});
+      else if (state.mapProvider === 'kakao') {
+        state.map?.setCenter(kakaoPoint(...region.center));
+        state.map?.setLevel(kakaoLevel(13));
+      } else state.map?.setView(region.center, 13);
+    };
     $('#map-lock').onclick=()=>{
       if (!state.mapLocked && state.map) { const center=state.map.getCenter(); state.mapCenter=[center.lat,center.lng]; state.mapZoom=state.map.getZoom(); }
       state.mapLocked=!state.mapLocked;
@@ -667,6 +699,44 @@
       $('#recenter').disabled=state.mapLocked;
     };
     $('#map-search-form').onsubmit=searchMap;
+  }
+
+  function renderMapPreview(region) {
+    resetRegionMap();
+    $('#main').innerHTML = `<section class="explore-page map-preview">
+      <div class="explore-topbar"><button type="button" class="round-control" id="region-back" aria-label="여행지 선택으로">${uiIcon('back')}</button><h1>${esc(region.name)} 지도</h1></div>
+      <div class="explore-workspace"><div class="explore-search">${regionMapSearch(region)}</div>${regionMapFrame(region)}</div>
+    </section>`;
+    $('#region-back').onclick = () => location.assign('./');
+    initHomeMap([]);
+    bindRegionMapControls(region, []);
+  }
+
+  function renderRegionMap() {
+    closeMapQuickAdd();
+    const region = REGIONS.find((x) => x.id === state.region) || REGIONS[0];
+    if (region.mapOnly) {
+      renderMapPreview(region);
+      return;
+    }
+    const plannedVisits=Object.entries(state.draft.entries || {}).sort(([a],[b])=>Number(a)-Number(b)).map(([at,entry],index)=>({minute:Number(at),number:index+1,entry,place:entryPlace(entry)||entry}));
+    const showPlan=state.categories.has('plan');
+    const plannedIds=new Set(plannedVisits.map(({entry})=>entry.placeId).filter(Boolean));
+    const customPlanPlaces=showPlan ? plannedVisits.filter(({entry})=>!entry.placeId && hasPin(entry)).map(({minute,entry})=>({...entry,id:'plan-custom-'+minute,name:entryLabel(entry),category:'custom',planMinute:minute,locationText:entry.locationText||hhmm(minute)+' 계획표 장소'})) : [];
+    state.customMapPlaces=new Map(customPlanPlaces.map((place)=>[place.id,place]));
+    const list=state.places.filter((p)=>!state.categories.size || state.categories.has(p.category) || (showPlan && plannedIds.has(p.id))).concat(customPlanPlaces);
+    const chosen = CATEGORIES.filter(([id]) => state.categories.has(id)).map(([, label]) => label).concat(showPlan?['시간표 장소']:[]);
+    const resultLabel = chosen.length === 0 ? '전체' : chosen.length <= 2 ? chosen.join('·') : '선택한 분류 ' + chosen.length + '개';
+    resetRegionMap();
+    $('#main').innerHTML=`<section class="explore-page ${state.mapDisplay==='list'?'list-mode':''}">
+      <div class="explore-topbar"><button class="round-control" id="region-back" aria-label="${esc(region.name)} 소개로">${uiIcon('back')}</button><h1>${esc(region.name)} 한 바퀴</h1><div class="view-switch" aria-label="탐색 방식"><button data-map-display="map" class="${state.mapDisplay==='map'?'active':''}" aria-pressed="${state.mapDisplay==='map'}">지도</button><button data-map-display="list" class="${state.mapDisplay==='list'?'active':''}" aria-pressed="${state.mapDisplay==='list'}">목록</button></div></div>
+      <div class="explore-workspace"><div class="explore-search">${regionMapSearch(region)}<div class="filter-strip" aria-label="장소 유형 여러 개 선택 가능">${CATEGORIES.map(([id,label,emoji])=>{const active=id==='all'?!state.categories.size:state.categories.has(id);return `<button class="filter-chip ${active?'active':''}" data-category="${id}" aria-pressed="${active}"><span aria-hidden="true">${emoji}</span> ${label}</button>`+(id==='all'?`<button class="filter-chip ${showPlan?'active':''}" data-category="plan" aria-pressed="${showPlan}">🗓️ 시간표 장소</button>`:'');}).join('')}</div></div>
+      ${regionMapFrame(region)}
+      <aside class="explore-sheet"><span class="sheet-handle" aria-hidden="true"></span><div class="explore-sheet-title"><div><span class="eyebrow">발걸음이 닿는 곳</span><h2>${esc(resultLabel==='전체'?region.name+'의 장소':resultLabel)} <small>${list.length}</small></h2></div><span class="small" id="pin-count">지도 핀 ${list.filter(hasPin).length}곳</span></div><div class="place-list">${list.length?list.map(p=>`<div class="place-row"><button type="button" class="place-row-main" data-place="${p.id}" aria-label="${esc(p.name)} ${hasPin(p)?'지도 위치 보기, 다시 누르면 설명 보기':'지도 위치 확인 중, 설명은 오른쪽 화살표'}">${placeVisual(p,true)}<span class="place-row-copy"><small class="place-row-category">${p.planMinute!=null?'직접 입력 · '+esc(hhmm(p.planMinute)):esc(categoryName(p.category))}</small><strong>${esc(p.name)}</strong><small>${esc(p.locationText||'위치 확인 필요')}</small>${p.planMinute!=null?'':reservationCardHtml(p)}</span></button><button type="button" class="place-row-open" data-open-map-place="${p.id}" aria-label="${esc(p.name)} ${p.planMinute!=null?'계획표에서 수정':'설명 보기'}"><span class="row-chevron" aria-hidden="true">›</span></button></div>`).join(''):'<p class="small">표시할 장소가 없습니다. 시간표 장소는 계획표에 장소를 넣으면 나타납니다.</p>'}</div><p class="map-evidence">지도 핀은 대표 위치예요. 실제 출입구는 방문 전 확인해 주세요.</p><div class="explore-actions"><button class="btn btn-outline" id="go-plan">${uiIcon('plan')} 직접 계획</button><button class="btn btn-primary" id="go-routes">${uiIcon('map')} 추천 루트</button></div></aside></div></section>`;
+    initHomeMap(list,showPlan?plannedVisits:[]);
+    $('#region-back').onclick=()=>nav('destination');
+    $('#go-plan').onclick=()=>nav('plan');$('#go-routes').onclick=()=>nav('routes');
+    bindRegionMapControls(region, list);
     document.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{const offset=$('.filter-strip').scrollLeft;const id=b.dataset.category;if(id==='all')state.categories.clear();else if(state.categories.has(id))state.categories.delete(id);else state.categories.add(id);state.selected=null;renderRegionMap();$('.filter-strip').scrollLeft=offset;});
     enableFilterDrag($('.filter-strip'));
     document.querySelectorAll('.explore-sheet .place-row').forEach(row=>row.onclick=(event)=>{if(event.target.closest('[data-open-map-place]'))return;focusMapPlace(row.querySelector('[data-place]').dataset.place);});
@@ -871,15 +941,28 @@
     if (state.mapLocked) { toast('검색 위치로 이동하려면 지도 고정을 해제해 주세요.'); return; }
     if (!navigator.onLine) { toast('위치 검색은 인터넷이 필요합니다.'); return; }
     try {
-      if (KAKAO_KEY && await loadKakao()) {
-        const places = new kakao.maps.services.Places();
-        const geocoder = new kakao.maps.services.Geocoder();
-        const find = (method) => new Promise((resolve) => method(q, (results, status) => resolve(status === kakao.maps.services.Status.OK ? results[0] : null)));
-        const hit = await find(places.keywordSearch.bind(places)) || await find(geocoder.addressSearch.bind(geocoder));
-        if (!hit) { toast('검색 결과를 찾지 못했습니다.'); return; }
-        const lat = Number(hit.y), lon = Number(hit.x);
-        state.map?.flyTo([lat, lon], 15);
-        toast('검색한 위치로 지도를 옮겼습니다.'); return;
+      if (KAKAO_KEY) {
+        try {
+          if (await loadKakao()) {
+            const places = new kakao.maps.services.Places();
+            const geocoder = new kakao.maps.services.Geocoder();
+            const find = (method) => new Promise((resolve) => method(q, (results, status) => resolve(status === kakao.maps.services.Status.OK ? results[0] : null)));
+            const hit = await find(places.keywordSearch.bind(places)) || await find(geocoder.addressSearch.bind(geocoder));
+            if (hit) {
+              state.map?.flyTo([Number(hit.y), Number(hit.x)], 15);
+              toast('검색한 위치로 지도를 옮겼습니다.'); return;
+            }
+          }
+        } catch {}
+      }
+      const api = await fetch('/api/place-search?q=' + encodeURIComponent(q), {cache:'no-store'});
+      if (api.ok) {
+        const data = await api.json();
+        const hit = data.results?.[0];
+        if (hit && Number.isFinite(Number(hit.lat)) && Number.isFinite(Number(hit.lon))) {
+          state.map?.flyTo([Number(hit.lat), Number(hit.lon)], 15);
+          toast('검색한 위치로 지도를 옮겼습니다.'); return;
+        }
       }
       const u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(q);
       const res = await fetch(u); const hits = await res.json();
@@ -2639,7 +2722,7 @@
   window.addEventListener('online', () => { statusConnection(); render(); });
   window.addEventListener('offline', () => { statusConnection(); render(); });
   Promise.allSettled([
-    fetch(activeRegion.placesFile, {cache:'no-store'}).then((r) => { if (!r.ok) throw Error(); return r.json(); }),
+    activeRegion.placesFile ? fetch(activeRegion.placesFile, {cache:'no-store'}).then((r) => { if (!r.ok) throw Error(); return r.json(); }) : Promise.resolve({places:[]}),
     activeRegion.lodgingsFile ? fetch(activeRegion.lodgingsFile, {cache:'no-store'}).then((r) => { if (!r.ok) throw Error(); return r.json(); }) : Promise.resolve({lodgings:[]})
   ]).then(([placesResult,lodgingsResult]) => {
     state.places = placesResult.status === 'fulfilled' ? placesResult.value.places || [] : [];

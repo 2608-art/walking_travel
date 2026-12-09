@@ -1,6 +1,16 @@
 # 한걸음 배포 구조
 
-2026-10-04: 기존 정적 배포를 같은 Site ID의 Worker 배포로 전환했다. 공개 범위는 변경하지 않는다.
+## 운영 사이트
+
+한걸음의 운영 주소는 [onestep.dayess.win](https://onestep.dayess.win/)이며 Cloudflare Worker `onestep`에서 제공한다. GitHub `2608-art/walking_travel`의 `main`이 Workers Builds에 연결돼 있다.
+
+1. 최신 `main`에서 수정하고 `npm run sync:preview`, `npm run build`, `npm test`와 변경 기능에 맞는 검사를 실행한다.
+2. 원본과 추적 중인 배포·미리보기 산출물을 같은 PR로 올리고 `main`에 병합한다.
+3. 병합 커밋의 `Workers Builds: onestep` 검사를 확인하고, 운영 주소에서 해당 변경이 실제로 동작하는지 확인한다. 자동 빌드가 실패하면 원인을 해결해 재시도한다. 수동 배포가 필요하면 같은 커밋으로 빌드하고, `wrangler.toml`의 기존 Worker와 운영 계정을 확인한 후 `wrangler deploy --keep-vars`를 사용한다.
+
+## 기존 ChatGPT Sites 배포 이력
+
+2026-10-04에 기존 정적 배포를 같은 Site ID의 Worker 배포로 전환했다. 이 섹션의 Sites 배포 이력과 당시 운영 구조는 참고용이다.
 
 - `public/`: 화면·데이터·마스코트·서비스 워커의 기준 원본. `한걸음/travel-app/dist/`는 로컬 Python 미리보기용 복사본이며 `npm run sync:preview`로 갱신한다. 오래된 로컬 복사본을 `public/`에 덮어쓰지 않는다.
 - `worker/index.js`: 배포용 주소 검색, 도보/대중교통 API 중계. 로컬 `한걸음/travel-app/server.py`의 동작을 Worker 환경에 맞게 옮겼다. 키는 서버 비밀값 `KAKAO_REST_API_KEY`로만 읽는다.

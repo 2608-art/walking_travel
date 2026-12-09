@@ -4,7 +4,7 @@
 
 목포를 시작으로 뚜벅이 여행을 계획하는 웹앱입니다. 이 저장소에서 앱 원본과 지역 조사, 기획·검증 기록을 함께 관리합니다.
 
-[공개 사이트](https://mokpo-day-planner.sooyeon-jun-0389.chatgpt.site/) · [문서 안내](docs/README.md) · [발표자료](<뚜벅이여행 발표.pptx>) · [작업기록](한걸음/포트폴리오-작업기록.md)
+[운영 사이트](https://onestep.dayess.win/) · [문서 안내](docs/README.md) · [발표자료](<뚜벅이여행 발표.pptx>) · [작업기록](한걸음/포트폴리오-작업기록.md)
 
 ## 어떤 프로젝트인가요?
 
@@ -82,6 +82,6 @@ python3 server.py
 
 작업 전 [프로젝트 지침](AGENTS.md)을 확인하고, 의미 있는 변경과 검증 결과를 작업기록에 남깁니다.
 
-Sites 배포는 [HOSTING.md](HOSTING.md)와 `.openai/hosting.json`의 **기존 Site ID**를 따릅니다. **GitHub에 병합해도 사이트가 자동 배포되지는 않습니다.**
+운영 사이트는 GitHub `main`에 연결된 Cloudflare Workers Builds로 배포합니다. 앱 변경은 [배포 절차](HOSTING.md)에 따라 GitHub와 운영 사이트 양쪽에서 확인합니다.
 
 [장소 운영정보 자동 점검](docs/앱/운영시간-자동점검.md)은 공개 출처를 조회해 검토 이슈를 남기는 작업입니다. 앱 데이터 수정이나 사이트 배포를 자동으로 수행하지 않습니다.

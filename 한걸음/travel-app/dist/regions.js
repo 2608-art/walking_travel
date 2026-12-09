@@ -31,5 +31,11 @@ window.HangeoreumRegions = Object.freeze({
     introTitle: '천천히 걷는 신라의 시간', introLine: '골목과 유적, 가까운 풍경부터. ',
     tags: ['왕경 유적', '골목·시장', '동해안'], placesFile: './gyeongju-places.json?v=1',
     lodgingsFile: './gyeongju-lodgings.json?v=1', featuredIds: ['j3','j1','j2','j17'], themeCount: 8, dataChecked: '2026-10-06'
+  }),
+  daejeon: Object.freeze({
+    id: 'daejeon', name: '대전', province: '대전광역시', mapOnly: true,
+    center: [36.332647, 127.435758],
+    station: {id: 'daejeon-station', name: '대전역 1번 출구', lat: 36.332647, lon: 127.435758},
+    teaser: '대전역 주변부터 살펴봐요', dataChecked: '2026-12-09'
   })
 });
