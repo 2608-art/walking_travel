@@ -584,8 +584,48 @@
     state.destinationTab = 'routes';
     nav('destination');
   }
-  function destinationPlaceCard(p) { return '<button class="discovery-card" data-open-place="' + esc(p.id) + '">' + placeVisual(p) + '<strong>' + esc(displayPlaceName(p)) + '</strong><small>' + esc(categoryName(p.category)) + '</small>' + reservationCardHtml(p) + '</button>'; }
+  let placeQuickPopover = null, placeQuickPopoverTrigger = null, placeQuickPopoverListeners = false;
+  function placeQuickDetailsHtml(p) {
+    const info=p.priceInfo, foodLike=['food','cafe','market'].includes(p.category);
+    const focusTitle=foodLike?'대표 메뉴·판매 정보':'주요 이용 정보';
+    const menuLabel=info?.label || (foodLike?'대표 메뉴 정보 미확인':'세부 이용·판매 정보 미확인');
+    const price=info?.price || '가격 정보 미확인';
+    const description=p.description || '간단한 소개를 아직 정리하지 못했어요.';
+    const rating=p.rating!=null?'<p class="place-quick-rating">'+esc(p.ratingSource||'지도 평점')+' '+esc(p.rating.toFixed(1))+' / 5'+(p.ratingCount?' · '+esc(p.ratingCount)+'건':'')+'</p>':'';
+    const source=info?.source&&/^https?:\/\//i.test(info.source)?'<a href="'+esc(info.source)+'" target="_blank" rel="noopener noreferrer">가격 정보 출처 ↗</a>':'';
+    const checked=info?.checked?'<small>확인 '+esc(info.checked)+'</small>':'';
+    return '<section class="place-quick-popover" id="place-quick-info-popover" role="dialog" aria-modal="false" aria-labelledby="place-quick-info-title"><header><div><span>'+esc(categoryName(p.category))+'</span><h2 id="place-quick-info-title" tabindex="-1">'+esc(displayPlaceName(p))+'</h2></div><button type="button" data-close-place-quick-info aria-label="상세 정보 닫기">×</button></header><div class="place-quick-popover-body"><p><strong>'+focusTitle+'</strong><br>'+esc(menuLabel)+'</p><p><strong>가격·비용</strong><br>'+esc(price)+'</p>'+rating+'<p class="place-quick-description"><strong>간단 소개</strong><br>'+esc(description)+'</p><div class="place-quick-source">'+source+checked+'</div><p class="place-quick-caveat">표시된 가격은 조사 시점 기준이에요. 가격 정보가 확인되지 않은 곳은 방문 전 매장 안내를 확인해 주세요.</p></div></section>';
+  }
+  function positionPlaceQuickPopover() {
+    if(!placeQuickPopover||!placeQuickPopoverTrigger?.isConnected)return closePlaceQuickInfo(false);
+    const rect=placeQuickPopoverTrigger.getBoundingClientRect(),width=Math.min(360,window.innerWidth-24),height=Math.min(placeQuickPopover.scrollHeight,window.innerHeight*.62);
+    let left,top;
+    if(window.innerWidth<=620){left=12;top=rect.bottom+8;if(top+height>window.innerHeight-12)top=Math.max(12,rect.top-height-8);}
+    else {left=rect.right+10;if(left+width>window.innerWidth-12)left=rect.left-width-10;left=Math.max(12,Math.min(left,window.innerWidth-width-12));top=Math.max(12,Math.min(rect.top,window.innerHeight-height-12));}
+    placeQuickPopover.style.left=left+'px';placeQuickPopover.style.top=top+'px';placeQuickPopover.style.width=width+'px';
+  }
+  function closePlaceQuickInfo(restoreFocus=false) {
+    const trigger=placeQuickPopoverTrigger;placeQuickPopover?.remove();placeQuickPopover=null;placeQuickPopoverTrigger=null;
+    trigger?.setAttribute('aria-expanded','false');if(restoreFocus&&trigger?.isConnected)trigger.focus();
+  }
+  function openPlaceQuickInfo(trigger) {
+    const place=getPlace(trigger.dataset.placeQuickInfo);if(!place)return;
+    if(placeQuickPopoverTrigger===trigger){closePlaceQuickInfo(true);return;}
+    closePlaceQuickInfo(false);trigger.setAttribute('aria-expanded','true');document.body.insertAdjacentHTML('beforeend',placeQuickDetailsHtml(place));
+    placeQuickPopover=document.getElementById('place-quick-info-popover');placeQuickPopoverTrigger=trigger;positionPlaceQuickPopover();
+    placeQuickPopover.querySelector('[data-close-place-quick-info]').onclick=()=>closePlaceQuickInfo(true);
+    placeQuickPopover.querySelector('#place-quick-info-title').focus();
+    if(!placeQuickPopoverListeners){
+      document.addEventListener('pointerdown',event=>{if(placeQuickPopover&&!placeQuickPopover.contains(event.target)&&!event.target.closest?.('[data-place-quick-info]'))closePlaceQuickInfo(false);});
+      document.addEventListener('keydown',event=>{if(event.key==='Escape'&&placeQuickPopover){event.preventDefault();closePlaceQuickInfo(true);}});
+      window.addEventListener('resize',positionPlaceQuickPopover);window.addEventListener('scroll',positionPlaceQuickPopover,true);placeQuickPopoverListeners=true;
+    }
+  }
+  function placeQuickInfoButton(p) { return '<button type="button" class="place-quick-info-trigger" data-place-quick-info="'+esc(p.id)+'" aria-haspopup="dialog" aria-controls="place-quick-info-popover" aria-expanded="false">상세정보</button>'; }
+  function wirePlaceQuickInfo(root=document) { root.querySelectorAll('[data-place-quick-info]').forEach(button=>button.onclick=()=>openPlaceQuickInfo(button)); }
+  function destinationPlaceCard(p) { return '<article class="discovery-card"><button type="button" class="discovery-card-image" data-open-place="'+esc(p.id)+'" aria-label="'+esc(displayPlaceName(p))+' 자세히 보기">'+placeVisual(p)+'</button><div class="discovery-card-heading"><button type="button" class="discovery-card-title" data-open-place="'+esc(p.id)+'"><strong>'+esc(displayPlaceName(p))+'</strong></button>'+placeQuickInfoButton(p)+'</div><small>'+esc(categoryName(p.category))+'</small>'+reservationCardHtml(p)+'</article>'; }
   function renderDestination() {
+    closePlaceQuickInfo(false);
     if(state.themeCandidateMap){state.themeCandidateMap.remove();state.themeCandidateMap=null;}
     const region=REGIONS.find(x=>x.id===state.region)||REGIONS[0];
     const tab=state.destinationTab||'routes';
@@ -618,6 +658,7 @@
     document.querySelectorAll('[data-city-tab]').forEach(b=>b.onclick=()=>{state.destinationTab=b.dataset.cityTab;if(region.id==='gyeongju'){const url=new URL(location.href);if(state.destinationTab==='themeDraft')url.searchParams.set('tab','themes');else url.searchParams.delete('tab');history.replaceState(null,'',url);}renderDestination();});
     document.querySelectorAll('[data-discover-theme]').forEach(b=>b.onclick=()=>{state.route.mode='theme';state.route.theme=b.dataset.discoverTheme;state.route.results=[];state.route.selected=-1;nav('routes');});
     document.querySelectorAll('[data-open-place]').forEach(b=>b.onclick=()=>{state.placeBack='destination';state.placeTab='intro';state.selected=b.dataset.openPlace;nav('place');});
+    wirePlaceQuickInfo();
   }
   async function loadGyeongjuThemeCandidateMap() {
     const element=$('#theme-candidate-map'), controls=$('#theme-candidate-controls');
@@ -654,6 +695,7 @@
     } catch(error) {if(element.isConnected)element.innerHTML='<div class="empty-state">'+esc(error.message||'테마 후보 지도를 불러오지 못했습니다.')+'</div>';}
   }
   function renderPlacePage() {
+    closePlaceQuickInfo(false);
     const p=getPlace(state.selected);if(!p){nav('region');return;}
     const related=state.places.filter(x=>x.id!==p.id&&x.category===p.category).slice(0,4);
     const tab=state.placeTab||'intro';
@@ -673,6 +715,7 @@
     };
     document.querySelectorAll('[data-place-tab]').forEach(b=>b.onclick=()=>{state.placeTab=b.dataset.placeTab;renderPlacePage();});
     document.querySelectorAll('[data-open-place]').forEach(b=>b.onclick=()=>{state.selected=b.dataset.openPlace;state.placeTab='intro';renderPlacePage();window.scrollTo(0,0);});
+    wirePlaceQuickInfo();
   }
   function regionMapSearch(region) {
     return `<form id="map-search-form" class="explore-search-form">${uiIcon('search')}<input id="map-search" aria-label="장소 또는 주소 검색" autocomplete="off" placeholder="${esc(region.name)}의 장소, 주소 검색"><button type="submit" aria-label="검색">${uiIcon('arrow')}</button></form>`;
@@ -722,6 +765,7 @@
   }
 
   function renderRegionMap() {
+    closePlaceQuickInfo(false);
     closeMapQuickAdd();
     const region = REGIONS.find((x) => x.id === state.region) || REGIONS[0];
     if (!region.placesFile) {
