@@ -148,6 +148,7 @@
         message('로그인 중…');
         try {
           const account = await api(view, '/api/account/session', 'POST', {credential});
+          window.dispatchEvent(new Event('hangeoreum:account-session-changed'));
           if (!view.signal.aborted) await signedIn(view, account);
         } catch (error) {
           if (!view.signal.aborted) failure(view, error);
@@ -224,6 +225,7 @@
       button.disabled = true;
       try {
         await api(view, '/api/account/logout', 'POST');
+        window.dispatchEvent(new Event('hangeoreum:account-session-changed'));
         window.google?.accounts?.id?.disableAutoSelect();
         window.dispatchEvent(new CustomEvent('hangeoreum:account-lodgings-updated', {detail:[]}));
         if (!view.signal.aborted) await signedOut(view);

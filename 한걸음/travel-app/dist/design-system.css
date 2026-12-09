@@ -599,3 +599,18 @@ small, .small { font-size: var(--type-caption); line-height: 1.65; color: var(--
 #lodging-status:not(:empty) { margin-top: 10px; }
 .plan-origin-field + .plan-origin-field { margin-top: 12px; }
 .route-field-header .route-current-btn + .route-current-btn { margin-left: 0; }
+
+.personal-place-panel { margin-block:12px; border-block-start:1px solid var(--line); padding-block-start:10px; }
+.personal-place-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.personal-place-heading button, .personal-place-editor button { min-height:44px; }
+.personal-place-values dl { margin:10px 0; }
+.personal-place-values dl div { margin-block:8px; }
+.personal-place-values dt, .personal-place-fields label { font-weight:700; }
+.personal-place-values dd { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.personal-place-panel .personal-place-feedback:empty { display:none; }
+.personal-place-fields { display:grid; gap:10px; }
+.personal-place-fields label { display:grid; gap:5px; }
+.personal-place-fields .text-field { width:100%; min-height:44px; min-width:0; font-size:1rem; }
+.personal-place-fields textarea { resize:vertical; }
+.personal-place-editor .lodging-dialog-head { align-items:flex-start; }
+.personal-place-editor .personal-place-status { margin-top:12px; }

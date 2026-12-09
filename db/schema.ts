@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, real, index } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, real, index, primaryKey } from 'drizzle-orm/sqlite-core';
 import { sql } from 'drizzle-orm';
 
 export const walkRoutes = sqliteTable('walk_routes', {
@@ -41,3 +41,9 @@ export const accountLoginChallenges = sqliteTable('account_login_challenges', {
   nonce: text('nonce').notNull(),
   expiresAt: integer('expires_at').notNull(),
 }, table => [index('account_login_challenges_expiry').on(table.expiresAt)]);
+
+export const accountPlaceDetails = sqliteTable('account_place_details', {
+  owner: text('owner').notNull(),
+  placeId: text('place_id').notNull(),
+  details: text('details').notNull(),
+}, table => [primaryKey({columns:[table.owner, table.placeId]})]);

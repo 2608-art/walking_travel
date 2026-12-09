@@ -585,6 +585,9 @@
     nav('destination');
   }
   let placeQuickPopover = null, placeQuickPopoverTrigger = null, placeQuickPopoverListeners = false;
+  function personalPlacePanel() {
+    return activeRegion.id === 'daejeon' ? '<section class="personal-place-panel" data-personal-place-details aria-label="내 상세정보"></section>' : '';
+  }
   function placeQuickDetailsHtml(p) {
     const info=p.priceInfo, foodLike=['food','cafe','market'].includes(p.category);
     const focusTitle=foodLike?'대표 메뉴·판매 정보':'주요 이용 정보';
@@ -594,7 +597,11 @@
     const rating=p.rating!=null?'<p class="place-quick-rating">'+esc(p.ratingSource||'지도 평점')+' '+esc(p.rating.toFixed(1))+' / 5'+(p.ratingCount?' · '+esc(p.ratingCount)+'건':'')+'</p>':'';
     const source=info?.source&&/^https?:\/\//i.test(info.source)?'<a href="'+esc(info.source)+'" target="_blank" rel="noopener noreferrer">가격 정보 출처 ↗</a>':'';
     const checked=info?.checked?'<small>확인 '+esc(info.checked)+'</small>':'';
-    return '<section class="place-quick-popover" id="place-quick-info-popover" role="dialog" aria-modal="false" aria-labelledby="place-quick-info-title"><header><div><span>'+esc(categoryName(p.category))+'</span><h2 id="place-quick-info-title" tabindex="-1">'+esc(displayPlaceName(p))+'</h2></div><button type="button" data-close-place-quick-info aria-label="상세 정보 닫기">×</button></header><div class="place-quick-popover-body"><p><strong>'+focusTitle+'</strong><br>'+esc(menuLabel)+'</p><p><strong>가격·비용</strong><br>'+esc(price)+'</p>'+rating+'<p class="place-quick-description"><strong>간단 소개</strong><br>'+esc(description)+'</p><div class="place-quick-source">'+source+checked+'</div><p class="place-quick-caveat">표시된 가격은 조사 시점 기준이에요. 가격 정보가 확인되지 않은 곳은 방문 전 매장 안내를 확인해 주세요.</p></div></section>';
+    const priceNote=info?.note ? '<p class="small">'+esc(info.note)+'</p>' : '';
+    const visitHours=[p.scheduleText,p.closureText && ('휴무 '+p.closureText),p.deadlineText].filter(Boolean);
+    const hours=visitHours.length ? '<p><strong>운영시간·휴무</strong><br>'+visitHours.map(esc).join('<br>')+
+      ' '+evidenceLink(p.scheduleSource,'운영정보 출처 ↗')+'</p>' : '';
+    return '<section class="place-quick-popover" id="place-quick-info-popover" role="dialog" aria-modal="false" aria-labelledby="place-quick-info-title"><header><div><span>'+esc(categoryName(p.category))+'</span><h2 id="place-quick-info-title" tabindex="-1">'+esc(displayPlaceName(p))+'</h2></div><button type="button" data-close-place-quick-info aria-label="상세 정보 닫기">×</button></header><div class="place-quick-popover-body"><p><strong>'+focusTitle+'</strong><br>'+esc(menuLabel)+'</p><p><strong>가격·비용</strong><br>'+esc(price)+'</p>'+priceNote+rating+'<p class="place-quick-description"><strong>간단 소개</strong><br>'+esc(description)+'</p><div class="place-quick-source">'+source+checked+'</div>'+hours+'<p class="place-quick-caveat">표시된 가격은 조사 시점 기준이에요. 가격 정보가 확인되지 않은 곳은 방문 전 매장 안내를 확인해 주세요.</p>'+personalPlacePanel()+'</div></section>';
   }
   function positionPlaceQuickPopover() {
     if(!placeQuickPopover||!placeQuickPopoverTrigger?.isConnected)return closePlaceQuickInfo(false);
@@ -615,9 +622,10 @@
     placeQuickPopover=document.getElementById('place-quick-info-popover');placeQuickPopoverTrigger=trigger;positionPlaceQuickPopover();
     placeQuickPopover.querySelector('[data-close-place-quick-info]').onclick=()=>closePlaceQuickInfo(true);
     placeQuickPopover.querySelector('#place-quick-info-title').focus();
+    window.HangeoreumPlaceDetails.mount(placeQuickPopover.querySelector('[data-personal-place-details]'), place);
     if(!placeQuickPopoverListeners){
-      document.addEventListener('pointerdown',event=>{if(placeQuickPopover&&!placeQuickPopover.contains(event.target)&&!event.target.closest?.('[data-place-quick-info]'))closePlaceQuickInfo(false);});
-      document.addEventListener('keydown',event=>{if(event.key==='Escape'&&placeQuickPopover){event.preventDefault();closePlaceQuickInfo(true);}});
+      document.addEventListener('pointerdown',event=>{if(placeQuickPopover&&!placeQuickPopover.contains(event.target)&&!event.target.closest?.('[data-place-quick-info], dialog[open]'))closePlaceQuickInfo(false);});
+      document.addEventListener('keydown',event=>{if(event.key==='Escape'&&placeQuickPopover&&!document.querySelector('dialog[open]')){event.preventDefault();closePlaceQuickInfo(true);}});
       window.addEventListener('resize',positionPlaceQuickPopover);window.addEventListener('scroll',positionPlaceQuickPopover,true);placeQuickPopoverListeners=true;
     }
   }
@@ -702,9 +710,11 @@
     const media=window.HANGEORUM_PLACE_MEDIA?.[p.id]||window.HANGEORUM_PLACE_EXAMPLE_MEDIA?.[p.id];
     const photoSource=activeRegion.id!=='mokpo'&&media?.source?`<p class="small">${media.kind==='example'?'예시 사진 · 실제 장소 아님':'실제 사진'} · ${esc(media.credit)} · <a href="${esc(media.source)}" target="_blank" rel="noopener noreferrer">사진 원본</a> · <a href="${esc(media.licenseUrl||'./assets/photos/README.md')}" target="_blank" rel="noopener noreferrer">이용 조건</a></p>`:'';
     $('#main').innerHTML=`<section class="place-page"><div class="place-cover">${placeVisual(p)}<button class="round-control" id="place-back" aria-label="이전 화면">‹</button></div><div class="place-page-body"><span class="eyebrow">${esc(categoryName(p.category))}</span><h1>${esc(displayPlaceName(p))}</h1><p class="place-address">⌖ ${esc(p.locationText||'위치 확인 필요')}</p>${photoSource}${p.rating!=null?`<p class="place-rating">${esc(p.ratingSource||'카카오맵')} ${esc(p.rating.toFixed(1))} / 5 · 평가 ${esc(p.ratingCount)}건 · ${esc(p.ratingChecked||activeRegion.dataChecked)} 조사 ${p.ratingUrl?`· <a href="${esc(p.ratingUrl)}" target="_blank" rel="noopener noreferrer">평점 출처 ↗</a>`:''}</p>`:''}<div class="place-quick-actions"><button id="place-see-map">${uiIcon('location')}지도 위치</button><button id="place-plan">${uiIcon('plan')}계획표 열기</button>${p.source?`<a href="${esc(p.source)}" target="_blank" rel="noopener noreferrer">${uiIcon('external')}장소 정보</a>`:''}</div>
+      ${personalPlacePanel()}
       <div class="city-tabs" role="tablist" aria-label="장소 상세 정보"><button role="tab" aria-selected="${tab==='intro'}" data-place-tab="intro">방문 안내</button><button role="tab" aria-selected="${tab==='hours'}" data-place-tab="hours">운영시간</button><button role="tab" aria-selected="${tab==='related'}" data-place-tab="related">함께 둘러보기</button></div>
       <div class="place-tab-content">${tab==='intro'?`${priceHtml(p)}${p.description?`<p>${esc(p.description)}</p>`:''}<div class="travel-note">${turtlePose('rest','잠시 쉬는 거북이')}<div><h2>여기서 잠깐!</h2><p>${esc((p.hours||p.unrestrictedAccess)?placeTimeText(p):p.scheduleText||'방문 가능한 시간은 아직 확인 중이에요. 운영시간 탭에서 조사 내용을 확인해 주세요.')}</p>${p.hours?.note?`<p>${esc(p.hours.note)}</p>`:''}</div></div>${p.mapPinBasis?`<p class="small">지도 표시점: ${esc(p.mapPinBasis)}. 실제 출입구와 보행 시작점은 따로 확인해 주세요.</p>`:''}${soloHtml(p)}${reservationHtml(p)}<h2>같은 취향의 장소</h2><div class="discovery-grid">${related.map(destinationPlaceCard).join('')}</div>`:tab==='hours'?`<h2>방문 전 확인해 주세요</h2>${scheduleHtml(p)}<p class="small">기본 조사 ${esc(activeRegion.dataChecked)}${p.mapWeekChecked?' · 주간표 확인 '+esc(p.mapWeekChecked):''}. 당일 변경은 장소 안내에서 확인해 주세요.</p>`:`<h2>같은 취향의 장소</h2><p class="small">같은 유형으로 묶은 장소예요. 이동 거리는 지도에서 확인해 주세요.</p><div class="discovery-grid">${related.map(destinationPlaceCard).join('')}</div>`}</div>
       <button class="btn btn-primary place-main-cta" id="place-map-cta">⌖ 지도로 보기</button></div></section>`;
+    window.HangeoreumPlaceDetails.mount($('#main [data-personal-place-details]'), p);
     $('#place-back').onclick=()=>{state.placeTab='intro';nav(state.placeBack||'region');};
     const seeMap=()=>{const point=pinPoint(p);if(!point){toast('이 장소의 지도 위치를 확인하고 있어요.');return;}state.mapDisplay='map';state.mapCenter=point;state.mapZoom=15;state.categories.clear();state.selected=null;nav('region');};
     $('#place-see-map').onclick=seeMap;$('#place-map-cta').onclick=seeMap;
@@ -1023,7 +1033,7 @@
       dragHandle.onpointercancel = finish;
     };
     form.focus({preventScroll:true});
-    mapQuickOutsideHandler = (event) => { if (!form.contains(event.target) && !event.target.closest('#modal-root')) closeMapQuickAdd(); };
+    mapQuickOutsideHandler = (event) => { if (!form.contains(event.target) && !event.target.closest('#modal-root, #place-quick-info-popover, dialog[open]')) closeMapQuickAdd(); };
     setTimeout(() => { if (mapQuickForm === form) document.addEventListener('pointerdown', mapQuickOutsideHandler, true); }, 0);
     form.querySelector('.map-quick-add-actions [type="button"]').onclick = closeMapQuickAdd;
     form.onsubmit = (event) => {
