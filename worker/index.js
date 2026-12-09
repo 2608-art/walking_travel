@@ -2,6 +2,7 @@ import { accountApi } from './account.js';
 
 // 서버 등록 목록은 빌드 때 앱의 장소 데이터로 채운다. 외부 주소는 추가하지 않는다.
 const registeredPoints = /* REGISTERED_POINTS */ {};
+const editablePlaceIds = new Set(/* EDITABLE_PLACE_IDS */ []);
 const inFlight = new Map();
 const LIMIT = 200;
 const json = (body,status=200) => new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
@@ -223,7 +224,7 @@ export default {
   async fetch(request,env) {
     const url=new URL(request.url);
     if (url.pathname.startsWith('/api/account/')) {
-      try { return await accountApi(request, env, url); }
+      try { return await accountApi(request, env, url, editablePlaceIds); }
       catch { return Response.json({error:'계정 서버에 연결하지 못했어요. 다시 시도해 주세요.'}, {
         status:502, headers:{'Cache-Control':'private, no-store'}
       }); }

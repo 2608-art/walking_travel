@@ -100,13 +100,42 @@ try {
   assert.deepEqual((await (await call('lodgings',{cookie:beta})).json()).lodgings,[]);
   assert.equal((await call('lodgings/'+id,{method:'DELETE',cookie:beta})).status,404);
 
+  const placePath = 'place-details/djf01';
+  const initialDetails = {menu:'손칼국수', price:'9,000원', hours:'11시 방문 예정', description:'내 방문 메모', rating:4.5, source:'https://example.test/menu'};
+  assert.equal((await call(placePath)).status,401);
+  assert.equal((await call(placePath,{method:'PUT',body:initialDetails})).status,401);
+  assert.equal((await call(placePath,{method:'PUT',cookie:alpha,body:initialDetails,source:'https://other.test'})).status,403);
+  assert.equal((await call('place-details/djmissing',{method:'PUT',cookie:alpha,body:initialDetails})).status,404);
+  assert.equal((await call('place-details/ph01',{cookie:alpha})).status,404);
+  assert.equal((await call(placePath,{method:'PUT',cookie:alpha,body:{rating:6}})).status,400);
+  assert.equal((await call(placePath,{method:'PUT',cookie:alpha,body:{description:'가'.repeat(601)}})).status,400);
+  assert.equal((await call(placePath,{method:'PUT',cookie:alpha,body:{source:'javascript:void(0)'}})).status,400);
+  const setDetails = await call(placePath,{method:'PUT',cookie:alpha,body:{...initialDetails,owner:'beta'}});
+  assert.equal(setDetails.status,200);
+  assert.deepEqual(await setDetails.json(), {details:initialDetails});
+  const firstDetails = await call(placePath,{cookie:alpha});
+  assert.equal(firstDetails.headers.get('Cache-Control'), 'private, no-store');
+  assert.deepEqual(await firstDetails.json(), {details:initialDetails});
+  assert.deepEqual(await (await call(placePath,{cookie:beta})).json(), {details:{}});
+  const betaDetails = {description:'다른 사람의 메모'};
+  assert.equal((await call(placePath,{method:'PUT',cookie:beta,body:betaDetails})).status,200);
+  assert.deepEqual(await (await call(placePath,{cookie:alpha})).json(), {details:initialDetails});
+
+
   assert.equal((await call('logout',{method:'POST',cookie:alpha})).status,200);
   assert.equal((await call('lodgings',{cookie:alpha})).status,401);
+  assert.equal((await call(placePath,{cookie:alpha})).status,401);
   const nextAlpha = getCookie(await login('alpha',{email:'changed@example.test'}),'__Host-onestep-session');
   assert.equal((await (await call('lodgings',{cookie:nextAlpha})).json()).lodgings[0].id,id);
+  assert.deepEqual(await (await call(placePath,{cookie:nextAlpha})).json(), {details:initialDetails});
+  const edited = {menu:'물총탕',rating:0};
+  assert.deepEqual(await (await call(placePath,{method:'PUT',cookie:nextAlpha,body:edited})).json(), {details:edited});
+  assert.deepEqual(await (await call(placePath,{method:'PUT',cookie:nextAlpha,body:{menu:'  '}})).json(), {details:{}});
+  assert.deepEqual(await (await call(placePath,{cookie:beta})).json(), {details:betaDetails});
+
   assert.equal((await call('lodgings/'+id,{method:'DELETE',cookie:nextAlpha})).status,200);
   assert.deepEqual((await (await call('lodgings',{cookie:nextAlpha})).json()).lodgings,[]);
-  console.log('PASS: Google credential validation, single-use challenge, session/logout, account-isolated lodging and input validation.');
+  console.log('PASS: Google credential validation, single-use challenge, session/logout, account-isolated lodging and place details, update, clear and input validation.');
 } finally {
   globalThis.fetch = upstream;
   db.close();

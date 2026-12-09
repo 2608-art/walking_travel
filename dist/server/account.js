@@ -140,7 +140,52 @@ async function addLodging(request, db, owner) {
   return added ? json({lodging: {id, name, address, lat, lon}}, 201) : error('숙소는 계정당 50곳까지 저장할 수 있어요.', 409);
 }
 
-export async function accountApi(request, env, url) {
+const detailLimits = {menu:160, price:120, hours:240, description:600, source:1024};
+
+function placeDetailValues(payload) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
+  const details = {};
+  for (const [key, limit] of Object.entries(detailLimits)) {
+    const value = payload[key] ?? '';
+    if (typeof value !== 'string' || value.length > limit) return null;
+    if (value.trim()) details[key] = value.trim();
+  }
+  if (details.source) {
+    try {
+      const url = new URL(details.source);
+      if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return null;
+      details.source = url.href;
+    } catch { return null; }
+  }
+  if (payload.rating != null) {
+    if (!Number.isFinite(payload.rating) || payload.rating < 0 || payload.rating > 5 ||
+        !Number.isInteger(payload.rating * 10)) return null;
+    details.rating = payload.rating;
+  }
+  return details;
+}
+
+async function accountPlaceDetails(request, db, owner, placeId) {
+  if (request.method === 'GET') {
+    const entry = await db.prepare('SELECT details FROM account_place_details WHERE owner = ? AND place_id = ?')
+      .bind(owner, placeId).first();
+    return json({details: entry ? JSON.parse(entry.details) : {}});
+  }
+  if (request.method !== 'PUT') return error('지원하지 않는 요청입니다.', 405);
+  const details = placeDetailValues(await readJson(request));
+  if (!details) return error('입력 길이, 0~5점 평점, 웹 주소 형식을 확인해 주세요.', 400);
+  if (Object.keys(details).length === 0) {
+    await db.prepare('DELETE FROM account_place_details WHERE owner = ? AND place_id = ?')
+      .bind(owner, placeId).run();
+  } else {
+    await db.prepare(`INSERT INTO account_place_details (owner, place_id, details) VALUES (?, ?, ?)
+      ON CONFLICT(owner, place_id) DO UPDATE SET details = excluded.details`)
+      .bind(owner, placeId, JSON.stringify(details)).run();
+  }
+  return json({details});
+}
+
+export async function accountApi(request, env, url, editablePlaceIds) {
   const configured = Boolean(env.DB && env.GOOGLE_CLIENT_ID && url.origin === env.GOOGLE_AUTH_ORIGIN);
   const path = url.pathname;
   const {method} = request;
@@ -167,6 +212,12 @@ export async function accountApi(request, env, url) {
   }
   const account = await session(request, env.DB);
   if (!account) return error('구글 계정으로 로그인해 주세요.', 401);
+  const placeDetails = /^\/api\/account\/place-details\/([a-z0-9-]+)$/.exec(path);
+  if (placeDetails) {
+    const [, placeId] = placeDetails;
+    if (!editablePlaceIds.has(placeId)) return error('편집할 수 있는 대전 장소를 찾지 못했어요.', 404);
+    return accountPlaceDetails(request, env.DB, account.subject, placeId);
+  }
   if (path === '/api/account/lodgings') {
     if (method === 'GET') return listLodgings(env.DB, account.subject);
     if (method === 'POST') return addLodging(request, env.DB, account.subject);
