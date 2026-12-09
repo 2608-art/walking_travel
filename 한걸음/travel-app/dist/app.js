@@ -104,7 +104,7 @@
   const dateAt = (base, minute) => { const d = new Date(base + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + Math.floor(minute / 1440)); return d.toISOString().slice(0, 10); };
   const weekday = (date) => new Date(date + 'T12:00:00Z').getUTCDay();
   const findByName = (name) => state.places.find((p) => p.name === name);
-  const getPlace = (id) => state.places.find((p) => p.id === id) || state.lodgings.find((p) => p.id === id);
+  const getPlace = (id) => state.places.find((p) => p.id === id) || state.lodgings.find((p) => p.id === id) || state.accountLodgings.find((p) => p.id === id);
   const isLodgingPoint = (place) => typeof place?.id === 'string' && place.id.startsWith('lodging-');
   const routePlace = (id, route=state.route?.results?.[state.route.selected]) => route?.routingPlaces?.find((p) => p.id === id) || getPlace(id);
   const coord = (p) => p && Number.isFinite(p.lat) && Number.isFinite(p.lon);
@@ -314,7 +314,7 @@
   function toast(message) { const el = $('#toast'); if (!el) return; el.textContent = message; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3600); }
   const storedPlans = load(STORAGE_SAVED, []);
   const state = {
-    places: [], lodgings: [], gyeongjuRoutes:null, view: initialView, region: activeRegion.id, destinationTab: requestedTab === 'themes' && activeRegion.id === 'gyeongju' ? 'themeDraft' : 'routes', themeCandidateMap:null, categories: new Set(), selected: null, mapDisplay:'map', mapLocked:false, homeMood:'all',
+    places: [], lodgings: [], accountLodgings: [], gyeongjuRoutes:null, view: initialView, region: activeRegion.id, destinationTab: requestedTab === 'themes' && activeRegion.id === 'gyeongju' ? 'themeDraft' : 'routes', themeCandidateMap:null, categories: new Set(), selected: null, mapDisplay:'map', mapLocked:false, homeMood:'all',
     mapCenter: REGION_CENTER, mapZoom: 13, map: null, mapProvider: null, mapLine: null, resultMap:null, planMap:null, planAudit:{key:'',status:'idle',legs:[],visitIssues:[]}, mapFocusedPlace:null, mapMarkers:new Map(), customMapPlaces:new Map(),
     draft: load(STORAGE_DRAFT, null) || { id: null, title: '나의 ' + activeRegion.name + ' 하루', date: today(), start: '09:00', end: '24:00', origin: null, theme:'balanced', mealTimes:[], solo:false, entries: {}, pending:[] },
     saved: load(STORAGE_SAVED, []),
@@ -584,8 +584,48 @@
     state.destinationTab = 'routes';
     nav('destination');
   }
-  function destinationPlaceCard(p) { return '<button class="discovery-card" data-open-place="' + esc(p.id) + '">' + placeVisual(p) + '<strong>' + esc(displayPlaceName(p)) + '</strong><small>' + esc(categoryName(p.category)) + '</small>' + reservationCardHtml(p) + '</button>'; }
+  let placeQuickPopover = null, placeQuickPopoverTrigger = null, placeQuickPopoverListeners = false;
+  function placeQuickDetailsHtml(p) {
+    const info=p.priceInfo, foodLike=['food','cafe','market'].includes(p.category);
+    const focusTitle=foodLike?'대표 메뉴·판매 정보':'주요 이용 정보';
+    const menuLabel=info?.label || p.menuText || (foodLike?'대표 메뉴 정보 미확인':'세부 이용·판매 정보 미확인');
+    const price=info?.price || '가격 정보 미확인';
+    const description=p.description || '간단한 소개를 아직 정리하지 못했어요.';
+    const rating=p.rating!=null?'<p class="place-quick-rating">'+esc(p.ratingSource||'지도 평점')+' '+esc(p.rating.toFixed(1))+' / 5'+(p.ratingCount?' · '+esc(p.ratingCount)+'건':'')+'</p>':'';
+    const source=info?.source&&/^https?:\/\//i.test(info.source)?'<a href="'+esc(info.source)+'" target="_blank" rel="noopener noreferrer">가격 정보 출처 ↗</a>':'';
+    const checked=info?.checked?'<small>확인 '+esc(info.checked)+'</small>':'';
+    return '<section class="place-quick-popover" id="place-quick-info-popover" role="dialog" aria-modal="false" aria-labelledby="place-quick-info-title"><header><div><span>'+esc(categoryName(p.category))+'</span><h2 id="place-quick-info-title" tabindex="-1">'+esc(displayPlaceName(p))+'</h2></div><button type="button" data-close-place-quick-info aria-label="상세 정보 닫기">×</button></header><div class="place-quick-popover-body"><p><strong>'+focusTitle+'</strong><br>'+esc(menuLabel)+'</p><p><strong>가격·비용</strong><br>'+esc(price)+'</p>'+rating+'<p class="place-quick-description"><strong>간단 소개</strong><br>'+esc(description)+'</p><div class="place-quick-source">'+source+checked+'</div><p class="place-quick-caveat">표시된 가격은 조사 시점 기준이에요. 가격 정보가 확인되지 않은 곳은 방문 전 매장 안내를 확인해 주세요.</p></div></section>';
+  }
+  function positionPlaceQuickPopover() {
+    if(!placeQuickPopover||!placeQuickPopoverTrigger?.isConnected)return closePlaceQuickInfo(false);
+    const rect=placeQuickPopoverTrigger.getBoundingClientRect(),width=Math.min(360,window.innerWidth-24),height=Math.min(placeQuickPopover.scrollHeight,window.innerHeight*.62);
+    let left,top;
+    if(window.innerWidth<=620){left=12;top=rect.bottom+8;if(top+height>window.innerHeight-12)top=Math.max(12,rect.top-height-8);}
+    else {left=rect.right+10;if(left+width>window.innerWidth-12)left=rect.left-width-10;left=Math.max(12,Math.min(left,window.innerWidth-width-12));top=Math.max(12,Math.min(rect.top,window.innerHeight-height-12));}
+    placeQuickPopover.style.left=left+'px';placeQuickPopover.style.top=top+'px';placeQuickPopover.style.width=width+'px';
+  }
+  function closePlaceQuickInfo(restoreFocus=false) {
+    const trigger=placeQuickPopoverTrigger;placeQuickPopover?.remove();placeQuickPopover=null;placeQuickPopoverTrigger=null;
+    trigger?.setAttribute('aria-expanded','false');if(restoreFocus&&trigger?.isConnected)trigger.focus();
+  }
+  function openPlaceQuickInfo(trigger) {
+    const place=getPlace(trigger.dataset.placeQuickInfo);if(!place)return;
+    if(placeQuickPopoverTrigger===trigger){closePlaceQuickInfo(true);return;}
+    closePlaceQuickInfo(false);trigger.setAttribute('aria-expanded','true');document.body.insertAdjacentHTML('beforeend',placeQuickDetailsHtml(place));
+    placeQuickPopover=document.getElementById('place-quick-info-popover');placeQuickPopoverTrigger=trigger;positionPlaceQuickPopover();
+    placeQuickPopover.querySelector('[data-close-place-quick-info]').onclick=()=>closePlaceQuickInfo(true);
+    placeQuickPopover.querySelector('#place-quick-info-title').focus();
+    if(!placeQuickPopoverListeners){
+      document.addEventListener('pointerdown',event=>{if(placeQuickPopover&&!placeQuickPopover.contains(event.target)&&!event.target.closest?.('[data-place-quick-info]'))closePlaceQuickInfo(false);});
+      document.addEventListener('keydown',event=>{if(event.key==='Escape'&&placeQuickPopover){event.preventDefault();closePlaceQuickInfo(true);}});
+      window.addEventListener('resize',positionPlaceQuickPopover);window.addEventListener('scroll',positionPlaceQuickPopover,true);placeQuickPopoverListeners=true;
+    }
+  }
+  function placeQuickInfoButton(p) { return getPlace(p.id) ? '<button type="button" class="place-quick-info-trigger" data-place-quick-info="'+esc(p.id)+'" aria-haspopup="dialog" aria-controls="place-quick-info-popover" aria-expanded="false">상세정보</button>' : ''; }
+  function wirePlaceQuickInfo(root=document) { root.querySelectorAll('[data-place-quick-info]').forEach(button=>button.onclick=()=>openPlaceQuickInfo(button)); }
+  function destinationPlaceCard(p) { return '<article class="discovery-card"><button type="button" class="discovery-card-image" data-open-place="'+esc(p.id)+'" aria-label="'+esc(displayPlaceName(p))+' 자세히 보기">'+placeVisual(p)+'</button><div class="discovery-card-heading"><button type="button" class="discovery-card-title" data-open-place="'+esc(p.id)+'"><strong>'+esc(displayPlaceName(p))+'</strong></button>'+placeQuickInfoButton(p)+'</div><small>'+esc(categoryName(p.category))+'</small>'+reservationCardHtml(p)+'</article>'; }
   function renderDestination() {
+    closePlaceQuickInfo(false);
     if(state.themeCandidateMap){state.themeCandidateMap.remove();state.themeCandidateMap=null;}
     const region=REGIONS.find(x=>x.id===state.region)||REGIONS[0];
     const tab=state.destinationTab||'routes';
@@ -618,6 +658,7 @@
     document.querySelectorAll('[data-city-tab]').forEach(b=>b.onclick=()=>{state.destinationTab=b.dataset.cityTab;if(region.id==='gyeongju'){const url=new URL(location.href);if(state.destinationTab==='themeDraft')url.searchParams.set('tab','themes');else url.searchParams.delete('tab');history.replaceState(null,'',url);}renderDestination();});
     document.querySelectorAll('[data-discover-theme]').forEach(b=>b.onclick=()=>{state.route.mode='theme';state.route.theme=b.dataset.discoverTheme;state.route.results=[];state.route.selected=-1;nav('routes');});
     document.querySelectorAll('[data-open-place]').forEach(b=>b.onclick=()=>{state.placeBack='destination';state.placeTab='intro';state.selected=b.dataset.openPlace;nav('place');});
+    wirePlaceQuickInfo();
   }
   async function loadGyeongjuThemeCandidateMap() {
     const element=$('#theme-candidate-map'), controls=$('#theme-candidate-controls');
@@ -654,6 +695,7 @@
     } catch(error) {if(element.isConnected)element.innerHTML='<div class="empty-state">'+esc(error.message||'테마 후보 지도를 불러오지 못했습니다.')+'</div>';}
   }
   function renderPlacePage() {
+    closePlaceQuickInfo(false);
     const p=getPlace(state.selected);if(!p){nav('region');return;}
     const related=state.places.filter(x=>x.id!==p.id&&x.category===p.category).slice(0,4);
     const tab=state.placeTab||'intro';
@@ -673,6 +715,7 @@
     };
     document.querySelectorAll('[data-place-tab]').forEach(b=>b.onclick=()=>{state.placeTab=b.dataset.placeTab;renderPlacePage();});
     document.querySelectorAll('[data-open-place]').forEach(b=>b.onclick=()=>{state.selected=b.dataset.openPlace;state.placeTab='intro';renderPlacePage();window.scrollTo(0,0);});
+    wirePlaceQuickInfo();
   }
   function regionMapSearch(region) {
     return `<form id="map-search-form" class="explore-search-form">${uiIcon('search')}<input id="map-search" aria-label="장소 또는 주소 검색" autocomplete="off" placeholder="${esc(region.name)}의 장소, 주소 검색"><button type="submit" aria-label="검색">${uiIcon('arrow')}</button></form>`;
@@ -722,6 +765,7 @@
   }
 
   function renderRegionMap() {
+    closePlaceQuickInfo(false);
     closeMapQuickAdd();
     const region = REGIONS.find((x) => x.id === state.region) || REGIONS[0];
     if (!region.placesFile) {
@@ -741,7 +785,7 @@
       <div class="explore-topbar"><button class="round-control" id="region-back" aria-label="${esc(region.name)} 소개로">${uiIcon('back')}</button><h1>${esc(region.name)} 한 바퀴</h1><div class="view-switch" aria-label="탐색 방식"><button data-map-display="map" class="${state.mapDisplay==='map'?'active':''}" aria-pressed="${state.mapDisplay==='map'}">지도</button><button data-map-display="list" class="${state.mapDisplay==='list'?'active':''}" aria-pressed="${state.mapDisplay==='list'}">목록</button></div></div>
       <div class="explore-workspace"><div class="explore-search">${regionMapSearch(region)}<div class="filter-strip" aria-label="장소 유형 여러 개 선택 가능">${CATEGORIES.map(([id,label,emoji])=>{const active=id==='all'?!state.categories.size:state.categories.has(id);return `<button class="filter-chip ${active?'active':''}" data-category="${id}" aria-pressed="${active}"><span aria-hidden="true">${emoji}</span> ${label}</button>`+(id==='all'?`<button class="filter-chip ${showPlan?'active':''}" data-category="plan" aria-pressed="${showPlan}">🗓️ 시간표 장소</button>`:'');}).join('')}</div></div>
       ${regionMapFrame(region)}
-      <aside class="explore-sheet"><span class="sheet-handle" aria-hidden="true"></span><div class="explore-sheet-title"><div><span class="eyebrow">발걸음이 닿는 곳</span><h2>${esc(resultLabel==='전체'?region.name+'의 장소':resultLabel)} <small>${list.length}</small></h2></div><span class="small" id="pin-count">지도 핀 ${list.filter((place)=>hasPin(place)&&!place.hideMapPin).length}곳</span></div><div class="place-list">${list.length?list.map(p=>`<div class="place-row"><button type="button" class="place-row-main" data-place="${p.id}" aria-label="${esc(p.name)} ${hasPin(p)?'지도 위치 보기, 다시 누르면 설명 보기':'지도 위치 확인 중, 설명은 오른쪽 화살표'}">${placeVisual(p,true)}<span class="place-row-copy"><small class="place-row-category">${p.planMinute!=null?'직접 입력 · '+esc(hhmm(p.planMinute)):esc(categoryName(p.category))}</small><strong>${esc(p.name)}</strong><small>${esc(p.locationText||'위치 확인 필요')}</small>${p.planMinute!=null?'':reservationCardHtml(p)}</span></button><button type="button" class="place-row-open" data-open-map-place="${p.id}" aria-label="${esc(p.name)} ${p.planMinute!=null?'계획표에서 수정':'설명 보기'}"><span class="row-chevron" aria-hidden="true">›</span></button></div>`).join(''):'<p class="small">표시할 장소가 없습니다. 시간표 장소는 계획표에 장소를 넣으면 나타납니다.</p>'}</div><p class="map-evidence">지도 핀은 대표 위치예요. 실제 출입구는 방문 전 확인해 주세요.</p><div class="explore-actions"><button class="btn btn-outline" id="go-plan">${uiIcon('plan')} 직접 계획</button><button class="btn btn-primary" id="go-routes">${uiIcon('map')} 추천 루트</button></div></aside></div></section>`;
+      <aside class="explore-sheet"><span class="sheet-handle" aria-hidden="true"></span><div class="explore-sheet-title"><div><span class="eyebrow">발걸음이 닿는 곳</span><h2>${esc(resultLabel==='전체'?region.name+'의 장소':resultLabel)} <small>${list.length}</small></h2></div><span class="small" id="pin-count">장소 핀 ${list.filter((place)=>hasPin(place)&&!place.hideMapPin).length}곳 · 내 숙소 ${localAccountLodgings().length}곳</span></div><div class="place-list">${list.length?list.map(p=>`<div class="place-row"><button type="button" class="place-row-main" data-place="${p.id}" aria-label="${esc(p.name)} ${hasPin(p)?'지도 위치 보기, 다시 누르면 설명 보기':'지도 위치 확인 중, 설명은 오른쪽 화살표'}">${placeVisual(p,true)}<span class="place-row-copy"><small class="place-row-category">${p.planMinute!=null?'직접 입력 · '+esc(hhmm(p.planMinute)):esc(categoryName(p.category))}</small><strong>${esc(p.name)}</strong><small>${esc(p.locationText||'위치 확인 필요')}</small>${p.planMinute!=null?'':reservationCardHtml(p)}</span></button><button type="button" class="place-row-open" data-open-map-place="${p.id}" aria-label="${esc(p.name)} ${p.planMinute!=null?'계획표에서 수정':'설명 보기'}"><span class="row-chevron" aria-hidden="true">›</span></button></div>`).join(''):'<p class="small">표시할 장소가 없습니다. 지도에서 내 숙소 핀을 누르면 계획표 장소로 추가할 수 있어요.</p>'}</div><p class="map-evidence">장소 핀은 대표 위치예요. 내 숙소 핀은 현재 계정에 저장된 좌표를 표시해요. 핀을 누르면 계획표에 추가할 수 있습니다.</p><div class="explore-actions"><button class="btn btn-outline" id="go-plan">${uiIcon('plan')} 직접 계획</button><button class="btn btn-primary" id="go-routes">${uiIcon('map')} 추천 루트</button></div></aside></div></section>`;
     initHomeMap(list,showPlan?plannedVisits:[]);
     $('#region-back').onclick=()=>nav('destination');
     $('#go-plan').onclick=()=>nav('plan');$('#go-routes').onclick=()=>nav('routes');
@@ -806,33 +850,91 @@
     if (KAKAO_KEY && list.some((p) => !hasPin(p) && p.addressQuery)) loadKakao().then(() => {
       if (container === $('#map')) geocodeAddressPlaces(list, map, colors, container);
     }).catch(() => {});
-    if (!state.mapLocked && (state.categories.size || activeRegion.id==='gyeongju') && pinned.length) map.fitBounds(pinned.map(pinPoint), { padding: [25, 25], maxZoom: 14 });
+    const atInitialRegionCenter=Math.abs(state.mapCenter[0]-REGION_CENTER[0])<.0001&&Math.abs(state.mapCenter[1]-REGION_CENTER[1])<.0001;
+    if (!state.mapLocked && pinned.length && (state.categories.size || activeRegion.id==='gyeongju' || (activeRegion.initialMapMaxZoom && atInitialRegionCenter))) {
+      map.fitBounds(pinned.map(pinPoint), { padding: [25, 25], maxZoom: activeRegion.initialMapMaxZoom ?? 14 });
+    }
     map.on('moveend', () => { state.mapCenter = [map.getCenter().lat, map.getCenter().lng]; state.mapZoom = map.getZoom(); });
     setTimeout(() => map.invalidateSize(), 50);
+    loadAccountLodgingPins(map, container);
   }
+  function localAccountLodgings() {
+    const cityName=activeRegion.id==='daejeon'?'대전광역시':activeRegion.name+'시';
+    return state.accountLodgings.filter((place) => coord(place) &&
+      String(place.address||'').includes(cityName) &&
+      Math.abs(place.lat-REGION_CENTER[0]) <= .45 && Math.abs(place.lon-REGION_CENTER[1]) <= .65);
+  }
+  function clearAccountLodgingPins() {
+    state.accountLodgings.forEach((place)=>place.mapMarker?.remove());
+  }
+  function drawAccountLodgingPins(map, container) {
+    if (container !== $('#map') || state.map !== map || state.mapProvider !== 'leaflet') return;
+    const lodgings = localAccountLodgings();
+    lodgings.forEach((place) => {
+      const point=[place.lat,place.lon];
+      const marker=L.marker(point,{title:place.name,icon:L.divIcon({className:'account-lodging-map-pin',html:'<span aria-hidden="true">⌂</span>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(map);
+      marker.bindTooltip('내 숙소 · '+esc(place.name));
+      marker.on('click',()=>openMapQuickAdd(place));
+      place.mapMarker=marker;
+    });
+    const count=$('#pin-count');
+    if(count)count.textContent='장소 핀 '+listablePlacePinCount()+'곳 · 내 숙소 '+lodgings.length+'곳';
+  }
+  function listablePlacePinCount() { return (state.places||[]).filter((place)=>hasPin(place)&&!place.hideMapPin).length; }
+  async function loadAccountLodgingPins(map,container) {
+    if(!window.HangeoreumLodgings?.list)return;
+    try {
+      const lodgings=await window.HangeoreumLodgings.list();
+      clearAccountLodgingPins();
+      state.accountLodgings=lodgings.map((place)=>({...place,id:'account-lodging:'+place.id,category:'custom',locationText:place.address}));
+      drawAccountLodgingPins(map,container);
+    } catch { /* 로그인하지 않은 방문자에게는 개인 숙소 핀이 없습니다. */ }
+  }
+  window.addEventListener('hangeoreum:account-lodgings-updated',(event)=>{
+    clearAccountLodgingPins();
+    state.accountLodgings=(event.detail||[]).filter(coord).map((place)=>({...place,id:'account-lodging:'+place.id,category:'custom',locationText:place.address}));
+    if(state.map)drawAccountLodgingPins(state.map,$('#map'));
+  });
   async function geocodeAddressPlaces(list, map, colors, container) {
     const geocoder = new kakao.maps.services.Geocoder();
+    const cityName=activeRegion.id==='daejeon'?'대전광역시':activeRegion.name+'시';
+    const normalizeAddress=(value)=>String(value||'').replace(/(?:지하\s*)?\d+층/g,'').replace(/[^가-힣a-z0-9]/gi,'').toLocaleLowerCase();
     for (const p of list.filter((item) => !hasPin(item) && !item.hideMapPin && item.addressQuery)) {
       if (container !== $('#map')) return;
-      let hit = geocodeCache[p.addressQuery];
+      const rawAddress=String(p.locationText||p.addressQuery).split(',')[0].trim();
+      const addressQuery=normalizeAddress(rawAddress).includes(normalizeAddress(cityName)) ? rawAddress : cityName+' '+rawAddress;
+      const expected=normalizeAddress(addressQuery);
+      const cacheKey=p.id+'|'+addressQuery;
+      let hit = geocodeCache[cacheKey];
       if (!hit) {
-        hit = await new Promise((resolve) => geocoder.addressSearch(p.addressQuery, (results, status) =>
-          resolve(status === kakao.maps.services.Status.OK ? results[0] : null)));
+        const results = await new Promise((resolve) => geocoder.addressSearch(addressQuery, (items, status) =>
+          resolve(status === kakao.maps.services.Status.OK ? items : [])));
+        hit=results.find((item)=>normalizeAddress(item.road_address?.address_name||item.address_name).includes(expected));
+        if(!hit) {
+          const places=new kakao.maps.services.Places();
+          const matches=await new Promise((resolve)=>places.keywordSearch(p.addressQuery,(items,status)=>
+            resolve(status===kakao.maps.services.Status.OK?items:[])));
+          hit=matches.find((item)=>normalizeAddress(item.road_address_name||item.address_name).includes(expected));
+        }
+        if (container !== $('#map')) return;
         if (!hit) continue;
-        const expected = p.addressQuery.replace(new RegExp('^'+activeRegion.name+'시\\s*'), '').replace(/\s/g, '');
-        const returned = String(hit.road_address?.address_name || hit.address_name || '').replace(/\s/g, '');
-        if (!returned.includes(expected)) continue;
-        geocodeCache[p.addressQuery] = {x: hit.x, y: hit.y};
+        geocodeCache[cacheKey] = {x: hit.x, y: hit.y};
         save(STORAGE_GEOCODES, geocodeCache);
       }
       const lat = Number(hit.y), lon = Number(hit.x);
       if (!Number.isFinite(lat) || !Number.isFinite(lon) ||
-          Math.abs(lat - REGION_CENTER[0]) > .15 || Math.abs(lon - REGION_CENTER[1]) > .2) continue;
+          Math.abs(lat - REGION_CENTER[0]) > .45 || Math.abs(lon - REGION_CENTER[1]) > .65) continue;
       p.lat = lat; p.lon = lon; p.pinBasis = 'address';
       const marker = L.circleMarker([lat, lon], { radius: 7, weight: 2, color: '#fff', fillColor: colors[p.category] || '#123348', fillOpacity: .95 }).addTo(map);
       marker.bindTooltip(esc(p.name + ' · 건물 주소 위치')); marker.on('click', () => openMapQuickAdd(p));
       state.mapMarkers.set(p.id, marker);
-      if ($('#pin-count')) $('#pin-count').textContent = '지도 핀 ' + list.filter((place)=>hasPin(place)&&!place.hideMapPin).length + '곳';
+      document.querySelector(`[data-place="${CSS.escape(p.id)}"]`)?.setAttribute('aria-label',p.name+' 지도 위치 보기, 다시 누르면 설명 보기');
+      if ($('#pin-count')) $('#pin-count').textContent = '장소 핀 ' + list.filter((place)=>hasPin(place)&&!place.hideMapPin).length + '곳 · 내 숙소 ' + localAccountLodgings().length + '곳';
+    }
+    const visiblePins=list.filter((place)=>hasPin(place)&&!place.hideMapPin).map(pinPoint);
+    const stillAtRegionCenter=Math.abs(state.mapCenter[0]-REGION_CENTER[0])<.0001&&Math.abs(state.mapCenter[1]-REGION_CENTER[1])<.0001;
+    if (activeRegion.initialMapMaxZoom && !state.mapLocked && stillAtRegionCenter && visiblePins.length > 1) {
+      map.fitBounds(visiblePins, {padding:[30,30], maxZoom:activeRegion.initialMapMaxZoom});
     }
   }
   function focusMapPlace(id) {
@@ -884,7 +986,7 @@
     form.setAttribute('role', 'dialog');
     form.setAttribute('aria-label', place.name + ' 계획표 추가');
     form.tabIndex = -1;
-    form.innerHTML = '<strong class="map-quick-add-name" title="잡아서 창 이동">' + esc(place.name) + '</strong>' +
+    form.innerHTML = '<div class="map-quick-add-heading"><strong class="map-quick-add-name" title="잡아서 창 이동">' + esc(place.name) + '</strong>' + placeQuickInfoButton(place) + '</div>' +
       '<label for="map-quick-time">방문 시각</label><input id="map-quick-time" type="time" required step="60" class="text-field" value="' + esc(suggestedTime) + '">' +
       '<label for="map-quick-duration">체류시간 (분)</label><input id="map-quick-duration" type="number" min="1" step="1" required inputmode="numeric" class="text-field" value="' + esc(duration) + '">' +
       '<div class="map-quick-transparency"><label for="map-quick-transparency">투명도 <output for="map-quick-transparency">' + mapQuickTransparency + '%</output></label><input id="map-quick-transparency" type="range" min="0" max="30" step="5" value="' + mapQuickTransparency + '" aria-valuetext="' + mapQuickTransparency + '% 투명"></div>' +
@@ -899,6 +1001,8 @@
     };
     document.body.appendChild(form);
     mapQuickForm = form;
+    const quickInfoTrigger=form.querySelector('[data-place-quick-info]');
+    if(quickInfoTrigger)quickInfoTrigger.onclick=(event)=>{event.stopPropagation();openPlaceQuickInfo(quickInfoTrigger);};
     if (mapQuickPosition) positionMapQuickAdd(form, mapQuickPosition.left, mapQuickPosition.top);
     mapQuickResizeHandler = () => { if (mapQuickPosition) positionMapQuickAdd(form, mapQuickPosition.left, mapQuickPosition.top); };
     window.addEventListener('resize', mapQuickResizeHandler);
@@ -921,7 +1025,7 @@
     form.focus({preventScroll:true});
     mapQuickOutsideHandler = (event) => { if (!form.contains(event.target) && !event.target.closest('#modal-root')) closeMapQuickAdd(); };
     setTimeout(() => { if (mapQuickForm === form) document.addEventListener('pointerdown', mapQuickOutsideHandler, true); }, 0);
-    form.querySelector('[type="button"]').onclick = closeMapQuickAdd;
+    form.querySelector('.map-quick-add-actions [type="button"]').onclick = closeMapQuickAdd;
     form.onsubmit = (event) => {
       event.preventDefault();
       const time = form.querySelector('[type="time"]').value;
@@ -2752,13 +2856,15 @@
   window.addEventListener('offline', () => { statusConnection(); render(); });
   Promise.allSettled([
     activeRegion.placesFile ? fetch(activeRegion.placesFile, {cache:'no-store'}).then((r) => { if (!r.ok) throw Error(); return r.json(); }) : Promise.resolve({places:[]}),
-    activeRegion.lodgingsFile ? fetch(activeRegion.lodgingsFile, {cache:'no-store'}).then((r) => { if (!r.ok) throw Error(); return r.json(); }) : Promise.resolve({lodgings:[]})
-  ]).then(([placesResult,lodgingsResult]) => {
+    activeRegion.lodgingsFile ? fetch(activeRegion.lodgingsFile, {cache:'no-store'}).then((r) => { if (!r.ok) throw Error(); return r.json(); }) : Promise.resolve({lodgings:[]}),
+    window.HangeoreumLodgings?.list ? window.HangeoreumLodgings.list() : Promise.resolve([])
+  ]).then(([placesResult,lodgingsResult,accountLodgingsResult]) => {
     state.places = placesResult.status === 'fulfilled' ? placesResult.value.places || [] : [];
     state.lodgings = lodgingsResult.status === 'fulfilled' ? (lodgingsResult.value.lodgings || []).map((place) => {
       const pin = lodgingPins[place.id];
       return pin?.address === place.address && Number.isFinite(pin.lat) && Number.isFinite(pin.lon) ? {...place,lat:pin.lat,lon:pin.lon} : place;
     }) : [];
+    state.accountLodgings = accountLodgingsResult.status === 'fulfilled' ? accountLodgingsResult.value.filter(coord).map((place)=>({...place,id:'account-lodging:'+place.id,category:'custom',locationText:place.address})) : [];
     render();
     loadSavedBusLegs().then(()=>{ if(state.view==='routes' && state.route.results?.length) showRouteResults(); });
     if (placesResult.status !== 'fulfilled') toast('장소 자료를 불러오지 못했습니다. 저장한 계획은 볼 수 있습니다.');

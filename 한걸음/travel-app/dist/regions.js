@@ -38,9 +38,9 @@ window.HangeoreumRegions = Object.freeze({
     station: {id: 'daejeon-station', name: '대전역 1번 출구', lat: 36.332647, lon: 127.435758},
     image: './daejeon-card.webp', imageAlt: '노을에 물든 대전역과 한빛탑, 엑스포다리를 함께 그린 일러스트',
     imageLabel: '대전 상징 일러스트', teaser: '대전역에서 원도심으로',
-    introTitle: '대전 뚜벅이 여행', introLine: '골목과 큰길을 지도에서 살펴봐요.',
-    description: '대전역 주변에서 시작해 가 보고 싶은 곳을 지도에서 찾아보세요.',
-    tags: ['원도심', '도심 산책'], homeIcon: 'location', dataChecked: '2026-12-09'
+    introTitle: '대전 뚜벅이 여행', introLine: '원도심 골목부터 대청호와 과학 명소까지 살펴봐요.',
+    description: '시장과 빵집, 과학관과 미술관 등 대전 곳곳의 여행지를 지도에서 찾아보세요.',
+    tags: ['빵·시장', '과학·문화'], homeIcon: 'location', placesFile: './daejeon-places.json?v=1', initialMapMaxZoom: 12, dataChecked: '2026-12-09'
   }),
   pohang: Object.freeze({
     id: 'pohang', name: '포항', province: '경상북도',
@@ -50,7 +50,7 @@ window.HangeoreumRegions = Object.freeze({
     imageLabel: '포항 상징 일러스트', teaser: '영일만을 품은 항구 도시',
     introTitle: '포항 뚜벅이 여행', introLine: '포항 곳곳의 인기 장소를 지도에서 살펴봐요.',
     description: '시장과 구룡포, 도심의 맛집·문화 공간을 지도에서 찾아보세요.',
-    tags: ['시장·골목', '맛집·카페·소품샵'], placesFile: './pohang-places.json?v=2',
+    tags: ['시장·골목', '맛집·카페·소품샵'], placesFile: './pohang-places.json?v=3', initialMapMaxZoom: 12,
     dataChecked: '2026-12-09'
   })
 });
