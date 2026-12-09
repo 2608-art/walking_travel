@@ -649,7 +649,7 @@
       <div class="city-body"><div class="city-intro"><div><span class="eyebrow">${esc(region.introTitle)}</span><h1>${esc(region.name)}</h1><p>${esc(region.teaser)}<br>${esc(region.introLine)}</p><span class="pill">⌖ ${esc(area)}</span></div><span class="city-turtle-note" aria-hidden="true">${esc(region.name)} 같이<br>걸을까요?</span>${turtlePose('discover','새 여행지를 발견한 거북이')}</div>${region.ready || !hasRoutes || !hasPlaces?'':'<p class="notice warn">미리보기 지역입니다. 장소 자료와 테마 코스를 검증 중이며, 실제 도보 경로와 운영 정보는 방문 전 확인해 주세요.</p>'}
       <div class="city-tabs" role="tablist" aria-label="${esc(region.name)} 여행 정보"><button role="tab" aria-selected="${tab==='routes'}" data-city-tab="routes">추천 루트</button><button role="tab" aria-selected="${tab==='places'}" data-city-tab="places">여행지</button>${region.id==='gyeongju'?`<button role="tab" aria-selected="${tab==='themeDraft'}" data-city-tab="themeDraft">테마 후보 지도</button>`:''}<button role="tab" aria-selected="${tab==='info'}" data-city-tab="info">여행 정보</button></div>
       ${tab==='routes' && hasRoutes?'<section class="trip-steps" aria-label="처음 쓰는 여행 계획 안내"><strong>처음 계획한다면 이렇게 시작하세요</strong><ol><li>추천 루트를 비교해요</li><li>원하는 장소만 담아요</li><li>계획표에서 전체 동선을 확인해요</li><li>계획을 저장해요</li></ol><p>혼자 식사할 곳을 찾는다면 출발·도착 맞춤에서 ‘혼자 여행’을 선택하세요.</p></section>':''}
-      <div class="city-content">${pending ? `<div class="empty-state"><h2>${esc(pending)}</h2><p>지도에서 장소와 주소를 먼저 찾아볼 수 있어요.</p></div>` : tab==='routes'?`<div class="diary-section-head"><h2>${region.id==='gyeongju'?'어떤 권역을 둘러볼까요?':region.id==='gangneung'?'어떤 테마 루트를 볼까요?':'어떤 하루를 걸어볼까요?'}</h2></div><div class="theme-discovery-list"><button type="button" class="theme-discovery theme-discovery--custom" id="discover-custom-route"><span class="theme-art theme-custom" aria-hidden="true"></span><span><strong>출발·도착 맞춤</strong><small>원하는 출발지와 도착지를 정하고 하루 동선을 만들어요.</small><em>내 경로 직접 만들기</em></span><b aria-hidden="true">›</b></button>${themes.map(t=>`<button class="theme-discovery" data-discover-theme="${t.id}"><span class="theme-art theme-${t.art||t.id}" aria-hidden="true">${uiIcon(THEME_ICONS[t.id]||t.icon)}</span><span><strong>${esc(t.name)}</strong><small>${esc(t.description||routeEngine.THEME_PRESETS[t.id].description)}</small><em>${region.id==='gyeongju'?'테마 장소와 보행 길선 보기':region.id==='gangneung'?'테마 루트 보기':'테마 루트 보기'}</em></span><b aria-hidden="true">›</b></button>`).join('')}</div><div class="diary-section-head"><h2>${esc(region.name)}에서 만나는 풍경</h2><button class="text-button" data-city-tab="places">모두 보기 ›</button></div><div class="discovery-grid">${featured.map(destinationPlaceCard).join('')}</div>`:tab==='places'?`<div class="diary-section-head"><h2>한곳씩, 마음에 담기</h2><span class="small">${state.places.length}곳</span></div><div class="discovery-grid">${state.places.map(destinationPlaceCard).join('')}</div>`:tab==='themeDraft'?`<section class="theme-candidate-explorer"><div class="diary-section-head"><div><span class="eyebrow">장소 후보 초안</span><h2>가까이 모여 있는 경주 테마</h2></div><span class="pill">6개 테마 · 지도 핀</span></div><p class="theme-candidate-intro">저장된 경주 장소 중 테마 중심점 가까이에 있는 후보만 표시해요. 핀은 후보 위치이며 방문 순서나 보행 경로는 아닙니다.</p><div class="theme-candidate-layout"><div id="theme-candidate-controls" class="theme-candidate-controls" aria-label="경주 테마 선택"></div><div class="theme-candidate-map-wrap"><div id="theme-candidate-map" role="img" aria-label="선택한 경주 테마의 후보 장소 지도"></div><p class="small">지도 배경 © OpenStreetMap contributors · 핀 간 실제 보행 거리와 출입구는 별도 확인이 필요합니다.</p></div></div></section>`:`<div class="travel-note">${turtlePose('walk','산책하는 거북이')}<div><h2>내 속도로 걷는 ${esc(region.name)}</h2><p>${esc(region.description)}</p>${!hasRoutes ? '' : '<p>지도에서 장소를 살펴보거나, 날짜와 테마를 골라 하루 코스를 만들어 보세요.</p>'}</div></div>${!hasRoutes ? '' : '<div class="info-pair"><div><strong>걸어서, 필요할 땐 버스로</strong><p>걷기 좋은 동선을 먼저 찾고, 도보 연결이 어려우면 확인 가능한 버스 경로를 살펴봐요.</p></div><div><strong>출발 전 한 번 더 확인</strong><p>장소의 운영시간과 실제 출입구, 버스 배차는 방문일에 확인해 주세요.</p></div></div>'}`}</div>
+      <div class="city-content">${pending ? `<div class="empty-state"><h2>${esc(pending)}</h2><p>지도에서 장소와 주소를 먼저 찾아볼 수 있어요.</p></div>` : tab==='routes'?`<div class="diary-section-head"><h2>${region.id==='gyeongju'?'어떤 권역을 둘러볼까요?':region.id==='gangneung'?'어떤 테마 루트를 볼까요?':'어떤 하루를 걸어볼까요?'}</h2></div><div class="theme-discovery-list"><button type="button" class="theme-discovery theme-discovery--custom" id="discover-custom-route"><span class="theme-art theme-custom" aria-hidden="true"></span><span><strong>출발·도착 맞춤</strong><small>원하는 출발지와 도착지를 정하고 하루 동선을 만들어요.</small><em>내 경로 직접 만들기</em></span><b aria-hidden="true">›</b></button>${themes.map(t=>`<button class="theme-discovery" data-discover-theme="${t.id}"><span class="theme-art theme-${t.art||t.id}" aria-hidden="true">${uiIcon(THEME_ICONS[t.id]||t.icon)}</span><span><strong>${esc(t.name)}</strong><small>${esc(t.description||routeEngine.THEME_PRESETS[t.id].description)}</small><em>${region.id==='gyeongju'?'테마 장소와 보행 길선 보기':region.id==='gangneung'?'테마 루트 보기':'테마 루트 보기'}</em></span><b aria-hidden="true">›</b></button>`).join('')}</div><div class="diary-section-head"><h2>${esc(region.name)}에서 만나는 풍경</h2><button class="text-button" data-city-tab="places">모두 보기 ›</button></div><div class="discovery-grid">${featured.map(destinationPlaceCard).join('')}</div>`:tab==='places'?`<div class="diary-section-head"><h2>한곳씩, 마음에 담기</h2><span class="small">${state.places.length}곳</span></div><div class="discovery-grid">${state.places.map(destinationPlaceCard).join('')}</div>`:tab==='themeDraft'?`<section class="theme-candidate-explorer"><div class="diary-section-head"><div><span class="eyebrow">장소 후보 초안</span><h2>가까이 모여 있는 경주 테마</h2></div><span class="pill">6개 테마 · 지도 핀</span></div><p class="theme-candidate-intro">저장된 경주 장소 중 테마 중심점 가까이에 있는 후보만 표시해요. 핀은 후보 위치이며 방문 순서나 보행 경로는 아닙니다.</p><div class="theme-candidate-layout"><div id="theme-candidate-controls" class="theme-candidate-controls" aria-label="경주 테마 선택"></div><div class="theme-candidate-map-wrap"><div id="theme-candidate-map" role="region" aria-label="선택한 경주 테마의 후보 장소 지도"></div><p class="small">지도 배경 © OpenStreetMap contributors · 핀 간 실제 보행 거리와 출입구는 별도 확인이 필요합니다.</p></div></div></section>`:`<div class="travel-note">${turtlePose('walk','산책하는 거북이')}<div><h2>내 속도로 걷는 ${esc(region.name)}</h2><p>${esc(region.description)}</p>${!hasRoutes ? '' : '<p>지도에서 장소를 살펴보거나, 날짜와 테마를 골라 하루 코스를 만들어 보세요.</p>'}</div></div>${!hasRoutes ? '' : '<div class="info-pair"><div><strong>걸어서, 필요할 땐 버스로</strong><p>걷기 좋은 동선을 먼저 찾고, 도보 연결이 어려우면 확인 가능한 버스 경로를 살펴봐요.</p></div><div><strong>출발 전 한 번 더 확인</strong><p>장소의 운영시간과 실제 출입구, 버스 배차는 방문일에 확인해 주세요.</p></div></div>'}`}</div>
       <div class="city-cta"><button class="btn btn-primary" id="choose-region">⌖ ${esc(region.name)} 지도 둘러보기</button><button class="btn btn-outline" id="city-plan">나의 하루 계획</button></div></div></section>`;
     if (region.id==='gyeongju' && tab==='info') {
       $('.info-pair').innerHTML=`
@@ -691,7 +691,7 @@
           return L.circleMarker(point,{radius:7,color:theme.color,weight:2,fillColor:theme.color,fillOpacity:.88})
             .bindPopup('<strong>'+esc(item.properties.name)+'</strong><br><small>'+esc(categoryName(item.properties.category))+' · 초안 후보<br>테마 중심점까지 직선 '+Number(item.properties.distanceToAnchorMeters||0)+'m</small>');
         })).addTo(map);
-        if(bounds.isValid())map.fitBounds(bounds,{padding:[28,28],maxZoom:16});
+        fitLodgingMapBounds(map,bounds,{padding:[28,28],maxZoom:16});
         const summary=$('#theme-candidate-summary');
         if(summary)summary.innerHTML='<strong>'+esc(theme.name)+' · '+group.items.length+'곳</strong><span>'+esc(theme.description)+' · 지도 표시 범위는 중심점 기준 반경 '+Math.round(theme.radiusKm*1000)+'m입니다.</span><button type="button" class="btn btn-outline btn-sm" id="open-candidate-theme-route">이 테마 루트 보기</button>';
         $('#open-candidate-theme-route')?.addEventListener('click',()=>{state.route.mode='theme';state.route.theme=theme.id;state.route.results=[];state.route.selected=-1;nav('routes');});
@@ -699,6 +699,7 @@
       controls.innerHTML=themes.map(theme=>'<button type="button" class="theme-candidate-option" data-theme-candidate="'+esc(theme.id)+'" aria-pressed="false"><span class="theme-candidate-swatch" style="--theme-color:'+esc(theme.color)+'"></span><span><strong>'+esc(theme.name)+'</strong><small>'+groups.get(theme.id).items.length+'곳</small></span></button>').join('')+'<div id="theme-candidate-summary" class="theme-candidate-summary"></div>';
       controls.querySelectorAll('[data-theme-candidate]').forEach(button=>{const theme=themes.find(item=>item.id===button.dataset.themeCandidate);button.onclick=()=>selectTheme(theme,button);});
       const first=controls.querySelector('[data-theme-candidate]');if(first)first.click();
+      mountLeafletLodgingPins(map);
       setTimeout(()=>{if(state.themeCandidateMap===map)map.invalidateSize();},80);
     } catch(error) {if(element.isConnected)element.innerHTML='<div class="empty-state">'+esc(error.message||'테마 후보 지도를 불러오지 못했습니다.')+'</div>';}
   }
@@ -743,11 +744,14 @@
   function bindRegionMapControls(region, list) {
     $('#recenter').onclick = () => {
       const points = region.id === 'gyeongju' ? list.filter((place)=>hasPin(place)&&!place.hideMapPin).map(pinPoint) : [];
-      if (points.length && state.mapProvider === 'leaflet') state.map?.fitBounds(points, {padding:[25,25]});
+      if (points.length && state.mapProvider === 'leaflet') fitLodgingMapBounds(state.map, points, {padding:[25,25]});
       else if (state.mapProvider === 'kakao') {
         state.map?.setCenter(kakaoPoint(...region.center));
         state.map?.setLevel(kakaoLevel(13));
-      } else state.map?.setView(region.center, 13);
+      } else if (state.map) {
+        state.map.setView(region.center, 13);
+        fitLodgingMapBounds(state.map, [], {padding:[25,25], maxZoom:13});
+      }
     };
     $('#map-lock').onclick=()=>{
       if (!state.mapLocked && state.map) { const center=state.map.getCenter(); state.mapCenter=[center.lat,center.lng]; state.mapZoom=state.map.getZoom(); }
@@ -759,6 +763,8 @@
       $('#map-lock').title=state.mapLocked?'지도 고정 해제':'지도 고정';
       $('#map-lock').textContent=state.mapLocked?'🔒':'🔓';
       $('#recenter').disabled=state.mapLocked;
+      const lodgingControl = $('#map .account-lodging-map-control');
+      if (lodgingControl) lodgingControl.disabled = state.mapLocked;
     };
     $('#map-search-form').onsubmit=searchMap;
   }
@@ -795,7 +801,7 @@
       <div class="explore-topbar"><button class="round-control" id="region-back" aria-label="${esc(region.name)} 소개로">${uiIcon('back')}</button><h1>${esc(region.name)} 한 바퀴</h1><div class="view-switch" aria-label="탐색 방식"><button data-map-display="map" class="${state.mapDisplay==='map'?'active':''}" aria-pressed="${state.mapDisplay==='map'}">지도</button><button data-map-display="list" class="${state.mapDisplay==='list'?'active':''}" aria-pressed="${state.mapDisplay==='list'}">목록</button></div></div>
       <div class="explore-workspace"><div class="explore-search">${regionMapSearch(region)}<div class="filter-strip" aria-label="장소 유형 여러 개 선택 가능">${CATEGORIES.map(([id,label,emoji])=>{const active=id==='all'?!state.categories.size:state.categories.has(id);return `<button class="filter-chip ${active?'active':''}" data-category="${id}" aria-pressed="${active}"><span aria-hidden="true">${emoji}</span> ${label}</button>`+(id==='all'?`<button class="filter-chip ${showPlan?'active':''}" data-category="plan" aria-pressed="${showPlan}">🗓️ 시간표 장소</button>`:'');}).join('')}</div></div>
       ${regionMapFrame(region)}
-      <aside class="explore-sheet"><span class="sheet-handle" aria-hidden="true"></span><div class="explore-sheet-title"><div><span class="eyebrow">발걸음이 닿는 곳</span><h2>${esc(resultLabel==='전체'?region.name+'의 장소':resultLabel)} <small>${list.length}</small></h2></div><span class="small" id="pin-count">장소 핀 ${list.filter((place)=>hasPin(place)&&!place.hideMapPin).length}곳 · 내 숙소 ${localAccountLodgings().length}곳</span></div><div class="place-list">${list.length?list.map(p=>`<div class="place-row"><button type="button" class="place-row-main" data-place="${p.id}" aria-label="${esc(p.name)} ${hasPin(p)?'지도 위치 보기, 다시 누르면 설명 보기':'지도 위치 확인 중, 설명은 오른쪽 화살표'}">${placeVisual(p,true)}<span class="place-row-copy"><small class="place-row-category">${p.planMinute!=null?'직접 입력 · '+esc(hhmm(p.planMinute)):esc(categoryName(p.category))}</small><strong>${esc(p.name)}</strong><small>${esc(p.locationText||'위치 확인 필요')}</small>${p.planMinute!=null?'':reservationCardHtml(p)}</span></button><button type="button" class="place-row-open" data-open-map-place="${p.id}" aria-label="${esc(p.name)} ${p.planMinute!=null?'계획표에서 수정':'설명 보기'}"><span class="row-chevron" aria-hidden="true">›</span></button></div>`).join(''):'<p class="small">표시할 장소가 없습니다. 지도에서 내 숙소 핀을 누르면 계획표 장소로 추가할 수 있어요.</p>'}</div><p class="map-evidence">장소 핀은 대표 위치예요. 내 숙소 핀은 현재 계정에 저장된 좌표를 표시해요. 핀을 누르면 계획표에 추가할 수 있습니다.</p><div class="explore-actions"><button class="btn btn-outline" id="go-plan">${uiIcon('plan')} 직접 계획</button><button class="btn btn-primary" id="go-routes">${uiIcon('map')} 추천 루트</button></div></aside></div></section>`;
+      <aside class="explore-sheet"><span class="sheet-handle" aria-hidden="true"></span><div class="explore-sheet-title"><div><span class="eyebrow">발걸음이 닿는 곳</span><h2>${esc(resultLabel==='전체'?region.name+'의 장소':resultLabel)} <small>${list.length}</small></h2></div><span class="small" id="pin-count">장소 핀 <span id="place-pin-count">${list.filter((place)=>hasPin(place)&&!place.hideMapPin).length}</span>곳 · 내 숙소 <span id="account-lodging-pin-count">${state.accountLodgings.length}</span>곳</span></div><div class="place-list">${list.length?list.map(p=>`<div class="place-row"><button type="button" class="place-row-main" data-place="${p.id}" aria-label="${esc(p.name)} ${hasPin(p)?'지도 위치 보기, 다시 누르면 설명 보기':'지도 위치 확인 중, 설명은 오른쪽 화살표'}">${placeVisual(p,true)}<span class="place-row-copy"><small class="place-row-category">${p.planMinute!=null?'직접 입력 · '+esc(hhmm(p.planMinute)):esc(categoryName(p.category))}</small><strong>${esc(p.name)}</strong><small>${esc(p.locationText||'위치 확인 필요')}</small>${p.planMinute!=null?'':reservationCardHtml(p)}</span></button><button type="button" class="place-row-open" data-open-map-place="${p.id}" aria-label="${esc(p.name)} ${p.planMinute!=null?'계획표에서 수정':'설명 보기'}"><span class="row-chevron" aria-hidden="true">›</span></button></div>`).join(''):'<p class="small">표시할 장소가 없습니다. 지도에서 내 숙소 핀을 누르면 계획표 장소로 추가할 수 있어요.</p>'}</div><p class="map-evidence">장소 핀은 대표 위치예요. 내 숙소 핀은 현재 계정에 저장된 좌표를 표시해요. 핀을 누르면 계획표에 추가할 수 있습니다.</p><div class="explore-actions"><button class="btn btn-outline" id="go-plan">${uiIcon('plan')} 직접 계획</button><button class="btn btn-primary" id="go-routes">${uiIcon('map')} 추천 루트</button></div></aside></div></section>`;
     initHomeMap(list,showPlan?plannedVisits:[]);
     $('#region-back').onclick=()=>nav('destination');
     $('#go-plan').onclick=()=>nav('plan');$('#go-routes').onclick=()=>nav('routes');
@@ -861,50 +867,140 @@
       if (container === $('#map')) geocodeAddressPlaces(list, map, colors, container);
     }).catch(() => {});
     const atInitialRegionCenter=Math.abs(state.mapCenter[0]-REGION_CENTER[0])<.0001&&Math.abs(state.mapCenter[1]-REGION_CENTER[1])<.0001;
-    if (!state.mapLocked && pinned.length && (state.categories.size || activeRegion.id==='gyeongju' || (activeRegion.initialMapMaxZoom && atInitialRegionCenter))) {
-      map.fitBounds(pinned.map(pinPoint), { padding: [25, 25], maxZoom: activeRegion.initialMapMaxZoom ?? 14 });
+    if (!state.mapLocked && (state.categories.size || activeRegion.id==='gyeongju' || atInitialRegionCenter)) {
+      const points = state.categories.size || activeRegion.initialMapMaxZoom || activeRegion.id==='gyeongju' ? pinned.map(pinPoint) : [];
+      fitLodgingMapBounds(map, points, {padding:[25,25], maxZoom:activeRegion.initialMapMaxZoom ?? 14});
     }
     map.on('moveend', () => { state.mapCenter = [map.getCenter().lat, map.getCenter().lng]; state.mapZoom = map.getZoom(); });
     setTimeout(() => map.invalidateSize(), 50);
-    loadAccountLodgingPins(map, container);
+    mountLeafletLodgingPins(map, openMapQuickAdd);
   }
-  function localAccountLodgings() {
-    const cityName=activeRegion.id==='daejeon'?'대전광역시':activeRegion.name+'시';
-    return state.accountLodgings.filter((place) => coord(place) &&
-      String(place.address||'').includes(cityName) &&
-      Math.abs(place.lat-REGION_CENTER[0]) <= .45 && Math.abs(place.lon-REGION_CENTER[1]) <= .65);
+
+  const lodgingMapLayers = new Map();
+  let accountLodgingVersion = 0;
+  const lodgingIconHtml = '<span aria-hidden="true">⌂</span>';
+  const lodgingLabel = place => '내 숙소 · ' + place.name;
+  const lodgingPopup = place => '<div class="account-lodging-popup"><strong>' + esc(place.name) + '</strong><br>' + esc(place.address) + '</div>';
+
+  function nearbyAccountLodgings(lat, lon) {
+    return state.accountLodgings.filter(place => routeEngine.distanceKm({lat,lon},place) <= 15);
   }
-  function clearAccountLodgingPins() {
-    state.accountLodgings.forEach((place)=>place.mapMarker?.remove());
+
+  function fitLodgingMapBounds(map, points, options) {
+    const bounds = L.latLngBounds(points);
+    const center = bounds.isValid() ? bounds.getCenter() : L.latLng(REGION_CENTER);
+    const lodgings = nearbyAccountLodgings(center.lat, center.lng);
+    if (!bounds.isValid() && lodgings.length) bounds.extend(center);
+    lodgings.forEach(place => bounds.extend(pinPoint(place)));
+    if (bounds.isValid()) map.fitBounds(bounds, {...options, animate:false});
   }
-  function drawAccountLodgingPins(map, container) {
-    if (container !== $('#map') || state.map !== map || state.mapProvider !== 'leaflet') return;
-    const lodgings = localAccountLodgings();
-    lodgings.forEach((place) => {
-      const point=[place.lat,place.lon];
-      const marker=L.marker(point,{title:place.name,icon:L.divIcon({className:'account-lodging-map-pin',html:'<span aria-hidden="true">⌂</span>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(map);
-      marker.bindTooltip('내 숙소 · '+esc(place.name));
-      marker.on('click',()=>openMapQuickAdd(place));
-      place.mapMarker=marker;
+
+  function lodgingMapControl(focus) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'route-current-btn account-lodging-map-control';
+    button.textContent = '내 숙소 위치';
+    button.onclick = () => { if (state.accountLodgings.length) focus(state.accountLodgings); };
+    return button;
+  }
+
+  function refreshLodgingMapLayers() {
+    for (const [element, draw] of lodgingMapLayers) {
+      if (element.isConnected) draw();
+      else lodgingMapLayers.delete(element);
+    }
+    const count = $('#account-lodging-pin-count');
+    if (count) count.textContent = state.accountLodgings.length;
+  }
+
+  function registerLodgingMapLayer(element, draw) {
+    for (const mounted of lodgingMapLayers.keys()) {
+      if (!mounted.isConnected) lodgingMapLayers.delete(mounted);
+    }
+    lodgingMapLayers.set(element, draw);
+    draw();
+  }
+
+  function mountLeafletLodgingPins(map, onSelect) {
+    const element = map.getContainer();
+    const layer = L.layerGroup().addTo(map);
+    const icon = L.divIcon({className:'account-lodging-map-pin', html:lodgingIconHtml, iconSize:[34,34], iconAnchor:[17,17]});
+    const button = lodgingMapControl(places => {
+      if (element.id === 'map' && state.mapLocked) return;
+      map.fitBounds(places.map(pinPoint), {padding:[32,32], maxZoom:15});
     });
-    const count=$('#pin-count');
-    if(count)count.textContent='장소 핀 '+listablePlacePinCount()+'곳 · 내 숙소 '+lodgings.length+'곳';
+    button.disabled = element.id === 'map' && state.mapLocked;
+    const control = L.control({position:'topright'});
+    control.onAdd = () => { L.DomEvent.disableClickPropagation(button); return button; };
+    control.addTo(map);
+    const draw = () => {
+      button.hidden = !state.accountLodgings.length;
+      layer.clearLayers();
+      for (const place of state.accountLodgings) {
+        const label = lodgingLabel(place);
+        const marker = L.marker(pinPoint(place), {icon, title:label, zIndexOffset:400})
+          .bindTooltip(esc(label)).addTo(layer);
+        marker.getElement()?.setAttribute('aria-label', label);
+        if (onSelect) marker.on('click', () => onSelect(place));
+        else marker.bindPopup(lodgingPopup(place));
+      }
+    };
+    registerLodgingMapLayer(element, draw);
+    map.once('unload', () => lodgingMapLayers.delete(element));
   }
-  function listablePlacePinCount() { return (state.places||[]).filter((place)=>hasPin(place)&&!place.hideMapPin).length; }
-  async function loadAccountLodgingPins(map,container) {
-    if(!window.HangeoreumLodgings?.list)return;
+
+  function mountKakaoLodgingPins(map, element) {
+    const button = lodgingMapControl(places => {
+      if (places.length === 1) {
+        map.setCenter(kakaoPoint(...pinPoint(places[0])));
+        map.setLevel(kakaoLevel(15));
+      } else {
+        const bounds = new kakao.maps.LatLngBounds();
+        places.forEach(place => bounds.extend(kakaoPoint(...pinPoint(place))));
+        map.setBounds(bounds);
+      }
+    });
+    map.addControl(button, kakao.maps.ControlPosition.TOPRIGHT);
+    const info = new kakao.maps.InfoWindow({removable:true});
+    let overlays = [];
+    const draw = () => {
+      button.hidden = !state.accountLodgings.length;
+      info.close();
+      overlays.forEach(overlay => overlay.setMap(null));
+      overlays = state.accountLodgings.map(place => {
+        const position = kakaoPoint(...pinPoint(place));
+        const pin = document.createElement('button');
+        pin.type = 'button';
+        pin.className = 'account-lodging-map-pin';
+        pin.title = lodgingLabel(place);
+        pin.setAttribute('aria-label', pin.title);
+        pin.innerHTML = lodgingIconHtml;
+        pin.onclick = () => { info.setPosition(position); info.setContent(lodgingPopup(place)); info.open(map); };
+        return new kakao.maps.CustomOverlay({map,position,content:pin,clickable:true,zIndex:5});
+      });
+    };
+    registerLodgingMapLayer(element, draw);
+  }
+
+  function updateAccountLodgings(places) {
+    accountLodgingVersion++;
+    state.accountLodgings = places.filter(coord).map(place => ({...place,id:'account-lodging:'+place.id,category:'custom',locationText:place.address}));
+    const openLodgingId = mapQuickForm?.dataset.lodgingId;
+    if (openLodgingId && !state.accountLodgings.some(place => place.id === openLodgingId)) closeMapQuickAdd();
+    refreshLodgingMapLayers();
+  }
+
+  async function refreshAccountLodgings() {
+    const version = ++accountLodgingVersion;
     try {
-      const lodgings=await window.HangeoreumLodgings.list();
-      clearAccountLodgingPins();
-      state.accountLodgings=lodgings.map((place)=>({...place,id:'account-lodging:'+place.id,category:'custom',locationText:place.address}));
-      drawAccountLodgingPins(map,container);
-    } catch { /* 로그인하지 않은 방문자에게는 개인 숙소 핀이 없습니다. */ }
+      const places = await window.HangeoreumLodgings.list();
+      if (version === accountLodgingVersion) updateAccountLodgings(places);
+    } catch (error) {
+      if (error.status === 401 && version === accountLodgingVersion) updateAccountLodgings([]);
+    }
   }
-  window.addEventListener('hangeoreum:account-lodgings-updated',(event)=>{
-    clearAccountLodgingPins();
-    state.accountLodgings=(event.detail||[]).filter(coord).map((place)=>({...place,id:'account-lodging:'+place.id,category:'custom',locationText:place.address}));
-    if(state.map)drawAccountLodgingPins(state.map,$('#map'));
-  });
+  window.addEventListener('hangeoreum:account-lodgings-updated', event => updateAccountLodgings(event.detail));
+  window.addEventListener('pageshow', event => { if (event.persisted) refreshAccountLodgings(); });
   async function geocodeAddressPlaces(list, map, colors, container) {
     const geocoder = new kakao.maps.services.Geocoder();
     const cityName=activeRegion.id==='daejeon'?'대전광역시':activeRegion.name+'시';
@@ -939,12 +1035,13 @@
       marker.bindTooltip(esc(p.name + ' · 건물 주소 위치')); marker.on('click', () => openMapQuickAdd(p));
       state.mapMarkers.set(p.id, marker);
       document.querySelector(`[data-place="${CSS.escape(p.id)}"]`)?.setAttribute('aria-label',p.name+' 지도 위치 보기, 다시 누르면 설명 보기');
-      if ($('#pin-count')) $('#pin-count').textContent = '장소 핀 ' + list.filter((place)=>hasPin(place)&&!place.hideMapPin).length + '곳 · 내 숙소 ' + localAccountLodgings().length + '곳';
+      const count = $('#place-pin-count');
+      if (count) count.textContent = list.filter((place)=>hasPin(place)&&!place.hideMapPin).length;
     }
     const visiblePins=list.filter((place)=>hasPin(place)&&!place.hideMapPin).map(pinPoint);
     const stillAtRegionCenter=Math.abs(state.mapCenter[0]-REGION_CENTER[0])<.0001&&Math.abs(state.mapCenter[1]-REGION_CENTER[1])<.0001;
     if (activeRegion.initialMapMaxZoom && !state.mapLocked && stillAtRegionCenter && visiblePins.length > 1) {
-      map.fitBounds(visiblePins, {padding:[30,30], maxZoom:activeRegion.initialMapMaxZoom});
+      fitLodgingMapBounds(map, visiblePins, {padding:[30,30], maxZoom:activeRegion.initialMapMaxZoom});
     }
   }
   function focusMapPlace(id) {
@@ -993,6 +1090,7 @@
     const suggestedTime = nextMinute < routeEngine.minutes(draft.end || '24:00') && nextMinute < 1440 ? hhmm(nextMinute) : '';
     const form = document.createElement('form');
     form.className = 'map-quick-add';
+    if (place.id?.startsWith('account-lodging:')) form.dataset.lodgingId = place.id;
     form.setAttribute('role', 'dialog');
     form.setAttribute('aria-label', place.name + ' 계획표 추가');
     form.tabIndex = -1;
@@ -1162,7 +1260,7 @@
     const missing = mapped.filter(({entry}) => !pinPoint(entryPlace(entry) || entry));
     $('#main').innerHTML = '<section class="page planner-page"><button class="back" id="plan-back">← 여행지 지도</button><div class="page-head"><div><div class="eyebrow">나의 하루 계획</div><h1>시간계획표</h1><p>시간은 예상입니다. 실제로 떠날 때 다음 장소의 길을 열어보세요.</p></div><div class="top-actions"><button class="btn btn-outline" id="new-plan">새 계획</button><button class="btn btn-primary" id="save-plan">계획 저장</button></div></div>' +
       '<section class="plan-map-section" aria-labelledby="plan-map-title"><div class="plan-map-heading"><h2 id="plan-map-title">계획 장소 지도</h2><p>번호는 계획표의 방문 순서입니다.</p></div><div class="plan-origin-field"><div class="route-field-header"><label class="field-label" for="plan-origin-query">출발 위치</label><button class="route-current-btn" type="button" id="plan-lodging-origin" aria-label="내 숙소에서 출발 위치 선택">내 숙소</button></div><div class="route-place-search"><div class="route-search-line"><input class="text-field" id="plan-origin-query" autocomplete="off" placeholder="등록 장소 또는 주소 검색" aria-controls="plan-origin-matches"><button type="button" class="route-search-icon" id="plan-origin-online" aria-label="출발 위치 주소 검색">🔍</button></div><div class="route-place-selected" id="plan-origin-selected" role="status"></div><div class="route-place-matches" id="plan-origin-matches"></div></div></div><div class="plan-origin-field"><div class="route-field-header"><span class="field-label">도착 위치</span><button class="route-current-btn" type="button" id="plan-lodging-destination">내 숙소로 도착</button></div><div class="route-place-selected" id="plan-lodging-end"></div></div>' +
-      (navigator.onLine && window.L ? '<div id="plan-map" role="img" aria-label="계획표의 방문 순서 번호핀 지도"></div>' : '<p class="plan-map-message">인터넷에 연결하면 지도를 볼 수 있어요.</p>') +
+      (navigator.onLine && window.L ? '<div id="plan-map" role="region" aria-label="계획표의 방문 순서 번호핀 지도"></div>' : '<p class="plan-map-message">인터넷에 연결하면 지도를 볼 수 있어요.</p>') +
       (missing.length ? '<p class="plan-map-note">' + missing.map(({number}) => number).join(', ') + '번 장소는 위치를 찍으면 지도에 표시돼요.</p>' : '') + '</section>' +
       '<section class="plan-audit card" aria-labelledby="plan-audit-title"><div class="plan-audit-heading"><div><span class="eyebrow">뚜벅이 동선</span><h2 id="plan-audit-title">전체 동선 확인</h2></div><button type="button" class="btn btn-outline btn-sm" id="refresh-plan-audit">다시 확인</button></div><div id="plan-audit-content" role="status" aria-live="polite"></div></section>' +
       '<div class="planner-grid"><div><div class="card"><label class="field-label" for="plan-title">계획 이름</label><input class="text-field" id="plan-title" value="' + esc(d.title) + '" maxlength="80"><div class="form-grid" style="margin-top:14px"><div class="field-group"><label class="field-label" for="plan-date">날짜</label><input class="text-field" type="date" id="plan-date" value="' + esc(d.date) + '"></div><div class="field-group"><label class="field-label" for="plan-start">시작 시각</label><input class="text-field" type="time" id="plan-start" value="' + esc(d.start) + '"></div><div class="field-group"><label class="field-label" for="plan-end">끝낼 시각</label><input class="text-field" type="time" id="plan-end" value="' + esc(d.end === '24:00' ? '23:59' : d.end || '23:59') + '" ' + (d.end === '24:00' ? 'disabled' : '') + '><label class="check-line"><input type="checkbox" id="plan-midnight" ' + (d.end === '24:00' ? 'checked' : '') + '> 자정까지</label></div></div></div>' +
@@ -1343,7 +1441,8 @@
       const width = Math.max(34, Math.min(94, 16 + numbers.length * 9));
       L.marker(point, {icon:L.divIcon({className:'plan-number-pin', html:'<span>' + esc(numbers) + '</span>', iconSize:[width,34], iconAnchor:[width/2,17]})}).addTo(map).bindTooltip(tooltip);
     });
-    if (bounds.isValid()) map.fitBounds(bounds, {padding:[38,38], maxZoom:15});
+    fitLodgingMapBounds(map, bounds, {padding:[38,38], maxZoom:15});
+    mountLeafletLodgingPins(map);
     setTimeout(() => { if (state.planMap === map) map.invalidateSize(); }, 50);
   }
   function slotHtml(minute, entry) {
@@ -1436,11 +1535,12 @@
     openModal('<h2>지도에서 위치 찍기</h2><p>지도 위를 눌러 장소 위치를 선택하세요. 실제 건물 출입구인지 확인해 주세요.</p><div class="pin-map-wrap"><div id="pin-map"></div></div><p id="picked-coord" class="small">' + (pin ? pin.lat.toFixed(5) + ', ' + pin.lon.toFixed(5) : '아직 위치를 찍지 않았습니다.') + '</p><div class="modal-actions"><button class="btn btn-outline" id="pin-back">돌아가기</button><button class="btn btn-primary" id="pin-done" ' + (pin ? '' : 'disabled') + '>위치 사용</button></div>', async () => {
       const back = (usePin) => { if (!usePin) state.pinSelection = originalPin; openSlotEditor(minute, selectedTime, true); $('#custom-name').value = name; $('#custom-location').value = locationText; $('#entry-duration').value = duration; $('#entry-memo').value = memo; };
       $('#pin-back').onclick = () => back(false); $('#pin-done').onclick = () => back(true);
+      const element = $('#pin-map');
       if (KAKAO_KEY) {
         try {
           await loadKakao();
-          if (!$('#pin-map')) return;
-          const map = new kakao.maps.Map($('#pin-map'), {center: kakaoPoint(...(pin ? [pin.lat, pin.lon] : REGION_CENTER)), level: kakaoLevel(14)});
+          if (!element.isConnected) return;
+          const map = new kakao.maps.Map(element, {center: kakaoPoint(...(pin ? [pin.lat, pin.lon] : REGION_CENTER)), level: kakaoLevel(14)});
           let marker = pin ? new kakao.maps.Marker({position:kakaoPoint(pin.lat,pin.lon),map}) : null;
           kakao.maps.event.addListener(map,'click',(e) => {
             const lat = e.latLng.getLat(), lon = e.latLng.getLng();
@@ -1448,14 +1548,27 @@
             marker = new kakao.maps.Marker({position:e.latLng,map});
             $('#picked-coord').textContent = lat.toFixed(5) + ', ' + lon.toFixed(5); $('#pin-done').disabled = false;
           });
+          if (!pin) {
+            const places = nearbyAccountLodgings(...REGION_CENTER);
+            if (places.length) {
+              const bounds = new kakao.maps.LatLngBounds();
+              bounds.extend(kakaoPoint(...REGION_CENTER));
+              places.forEach(place => bounds.extend(kakaoPoint(...pinPoint(place))));
+              map.setBounds(bounds);
+            }
+          }
+          mountKakaoLodgingPins(map, element);
           setTimeout(() => map.relayout(),60);
           return;
         } catch { toast('카카오맵 연결에 실패해 기존 지도를 표시합니다.'); }
       }
-      const map = L.map('pin-map').setView(pin ? [pin.lat,pin.lon] : REGION_CENTER, 14);
+      if (!element.isConnected) return;
+      const map = L.map(element).setView(pin ? [pin.lat,pin.lon] : REGION_CENTER, 14);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'&copy; OpenStreetMap contributors' }).addTo(map);
       let marker = pin ? L.circleMarker([pin.lat,pin.lon],{radius:9,color:'#087a61'}).addTo(map) : null;
       map.on('click', (e) => { state.pinSelection = {lat:e.latlng.lat,lon:e.latlng.lng}; marker?.remove(); marker = L.circleMarker(e.latlng,{radius:9,color:'#087a61',fillColor:'#71e0bc',fillOpacity:1}).addTo(map); $('#picked-coord').textContent = e.latlng.lat.toFixed(5) + ', ' + e.latlng.lng.toFixed(5); $('#pin-done').disabled = false; });
+      if (!pin) fitLodgingMapBounds(map, [], {padding:[32,32], maxZoom:14});
+      mountLeafletLodgingPins(map);
       setTimeout(() => map.invalidateSize(),60);
     });
   }
@@ -2036,7 +2149,7 @@
       return;
     }
     const mapCaption=review.directionStatus==='straight-line-order-draft'?'번호는 방문 순서 · 점선은 핀 간 직선 참고입니다.':review.walkGeometry&&review.theme==='cafe'?'번호는 방문 순서 · 초록 선은 도보 · 파란 점선은 버스 구간 표시입니다.':review.walkGeometry?'번호는 방문 순서 · 선은 도보 구간입니다.':'번호는 방문 순서입니다.';
-    root.innerHTML=tabs+'<div class="card route-review"><span class="eyebrow">'+(confirmedOrder?'장소 순서 확정':'루트 초안')+' · '+(review.totalPlaceCount||review.rows.length)+'곳</span><h2>'+esc(review.title || review.originName+' → '+review.destinationName)+'</h2>'+(review.title?'<p><strong>출발 · '+(startMeal?esc(startMeal+' 식사 · '):'')+esc(review.originName)+' → 도착 · '+(endMeal?esc(endMeal+' 식사 · '):'')+esc(review.destinationName)+'</strong></p>':'')+walkSummary+'<div class="route-result-map-wrap"><div id="route-result-map" role="img" aria-label="검토용 방문 순서 지도"></div><p class="small">'+mapCaption+'</p></div>'+startStop+stops+endStop+geometryLinks+'<button class="btn btn-outline" id="go-own-plan">내 계획 만들기</button><button type="button" class="text-button route-info-link" id="route-info-link">조사·이동 정보 자세히 보기 →</button></div>';
+    root.innerHTML=tabs+'<div class="card route-review"><span class="eyebrow">'+(confirmedOrder?'장소 순서 확정':'루트 초안')+' · '+(review.totalPlaceCount||review.rows.length)+'곳</span><h2>'+esc(review.title || review.originName+' → '+review.destinationName)+'</h2>'+(review.title?'<p><strong>출발 · '+(startMeal?esc(startMeal+' 식사 · '):'')+esc(review.originName)+' → 도착 · '+(endMeal?esc(endMeal+' 식사 · '):'')+esc(review.destinationName)+'</strong></p>':'')+walkSummary+'<div class="route-result-map-wrap"><div id="route-result-map" role="region" aria-label="검토용 방문 순서 지도"></div><p class="small">'+mapCaption+'</p></div>'+startStop+stops+endStop+geometryLinks+'<button class="btn btn-outline" id="go-own-plan">내 계획 만들기</button><button type="button" class="text-button route-info-link" id="route-info-link">조사·이동 정보 자세히 보기 →</button></div>';
     root.querySelectorAll('[data-review-tab]').forEach(button=>button.onclick=()=>{state.route.reviewDetailsPage=false;state.route.reviewSelected=Number(button.dataset.reviewTab);state.route.review=options[state.route.reviewSelected];showRouteResults();});
     $('#route-info-link').onclick=()=>{state.route.reviewDetailsPage=true;showRouteResults();$('#route-results').scrollIntoView({behavior:'smooth',block:'start'});};
     if(review.theme==='shops') root.querySelector('.route-review').insertAdjacentHTML('beforeend','<button type="button" class="btn btn-outline" id="view-market-short-route">경로선 확인된 기존 시장 외곽 5곳 코스 보기</button>');
@@ -2083,7 +2196,7 @@
     }).join('');
     root.innerHTML = chosen ? '<div class="section-label">추천 코스 ' + r.results.length + '개 비교</div><div class="route-compare-list">' + comparison + '</div><div class="card"><p><strong>' + esc(chosen.originName) + ' ' + esc(hhmm(chosen.start)) + ' 출발 → ' + esc(chosen.destinationName) + ' ' + esc(hhmm(chosen.end)) + '까지</strong></p><p class="small">방문 ' + chosen.rows.length + '곳 · 도보 합계 약 ' + (chosen.walkMeters/1000).toFixed(2) + 'km · ' + esc(routeEngine.THEMES.find((t) => t.id === chosen.theme)?.name || '') + '</p>' + stops + endRow + free + '<p class="small" style="margin-top:14px">영업시간 미확인 장소는 방문 전 확인하세요. 주소 좌표는 건물 대표점일 수 있으며, 이동시간에 신호와 대기는 별도로 여유를 두세요.</p><button class="btn btn-primary" id="import-route">시간계획표에 넣기</button></div>' : '<div class="card empty-state"><h3>조건에 맞는 코스를 찾지 못했습니다.</h3><p>' + esc(emptyReason) + '</p><button class="btn btn-outline" id="go-own-plan">내 계획 만들기</button></div>';
     if (chosen) {
-      root.querySelector('.route-compare-list').insertAdjacentHTML('afterend','<div class="route-result-map-wrap"><div id="route-result-map" role="img" aria-label="추천 코스 이동 순서 지도"></div><p class="small">숫자는 방문 순서, 화살표는 이동 방향입니다. 초록 선은 도보, 파란 선은 버스 연결입니다. 점선은 경로 미확인 구간의 방향입니다. 지도 위에서 휠·두 손가락으로 확대·축소하고, 드래그로 이동할 수 있습니다.'+routeSourceLinks(chosen)+'</p></div>');
+      root.querySelector('.route-compare-list').insertAdjacentHTML('afterend','<div class="route-result-map-wrap"><div id="route-result-map" role="region" aria-label="추천 코스 이동 순서 지도"></div><p class="small">숫자는 방문 순서, 화살표는 이동 방향입니다. 초록 선은 도보, 파란 선은 버스 연결입니다. 점선은 경로 미확인 구간의 방향입니다. 지도 위에서 휠·두 손가락으로 확대·축소하고, 드래그로 이동할 수 있습니다.'+routeSourceLinks(chosen)+'</p></div>');
       initResultMap(chosen);
       if (chosen.staticExteriorRoute) root.querySelector('.route-result-map-wrap').insertAdjacentHTML('afterend',
         '<div class="notice warn">중앙시장은 건물 밖 보행로의 접근점까지 표시합니다. 시장 내부 통로와 각 건물 출입문은 경로선에 포함되지 않았으니 현장 안내를 확인하세요. 시장 간식은 영업 중인 점포에서 자유롭게 선택할 수 있습니다. 배니닭강정 개별 정차는 포함하지 않았습니다. 관아는 출발 전에 둘러보는 일정으로 잡아 주세요.</div>');
@@ -2158,7 +2271,7 @@
       const warnings=(course.geometryWarnings||[]).map(note=>'<p class="notice warn">'+esc(note)+'</p>').join('');
       state.mokpoCourseGuide={title:course.title,html:'<p class="notice warn">저장된 코스 초안입니다. 선택 날짜의 현장 운영·교통·입장 가능 여부는 다시 확인하세요.</p><p>'+esc(course.routeReview||'방문 전 경로와 운영정보를 확인하세요.')+'</p><p>'+esc(course.hoursReview||'운영정보를 방문 전에 확인하세요.')+'</p>'+warnings+'<section class="saved-route-itinerary" aria-label="장소별 방문 안내">'+detailedRows+'</section><p class="small">저장 길선 자료: <a href="'+esc(course.source?.url||'https://gpx.studio/')+'" target="_blank" rel="noopener noreferrer">'+esc(course.source?.label||'gpx.studio')+'</a> · 도보 거리와 시간에는 장소 체류·대기와 버스 탑승시간이 포함되지 않습니다.</p>'};
       root.classList.remove('result-list-view');
-      root.innerHTML='<div class="card saved-theme-route-card"><span class="eyebrow">저장된 목포 테마 코스 초안</span><h2>'+esc(course.title)+'</h2><p class="saved-theme-route-trip"><strong>'+esc(first.name)+' → '+esc(last.name)+'</strong></p><p class="saved-theme-route-summary">기본 일정 '+esc(course.start)+'~'+esc(course.end)+' · 저장 보행선 약 '+(course.distanceMeters/1000).toFixed(2)+'km · 방문 '+course.stops.length+'곳'+(course.transitCount?' · 대중교통 '+course.transitCount+'회':'')+'</p><div class="route-result-map-wrap"><div id="route-result-map" role="img" aria-label="'+esc(course.title)+' 방문 순서와 저장 보행선 지도"></div><p class="small">번호는 방문 순서입니다. 초록 선은 저장된 보행 구간이며 버스 이동은 길선에 포함하지 않았습니다.</p></div><section class="saved-theme-route-stops" aria-label="번호별 방문 장소와 이동 거리·시간">'+rows+'</section><div class="saved-theme-route-links"><a href="#mokpo-course-guide" id="open-mokpo-course-guide">장소별 방문 안내·검증 근거 보기 →</a></div></div>';
+      root.innerHTML='<div class="card saved-theme-route-card"><span class="eyebrow">저장된 목포 테마 코스 초안</span><h2>'+esc(course.title)+'</h2><p class="saved-theme-route-trip"><strong>'+esc(first.name)+' → '+esc(last.name)+'</strong></p><p class="saved-theme-route-summary">기본 일정 '+esc(course.start)+'~'+esc(course.end)+' · 저장 보행선 약 '+(course.distanceMeters/1000).toFixed(2)+'km · 방문 '+course.stops.length+'곳'+(course.transitCount?' · 대중교통 '+course.transitCount+'회':'')+'</p><div class="route-result-map-wrap"><div id="route-result-map" role="region" aria-label="'+esc(course.title)+' 방문 순서와 저장 보행선 지도"></div><p class="small">번호는 방문 순서입니다. 초록 선은 저장된 보행 구간이며 버스 이동은 길선에 포함하지 않았습니다.</p></div><section class="saved-theme-route-stops" aria-label="번호별 방문 장소와 이동 거리·시간">'+rows+'</section><div class="saved-theme-route-links"><a href="#mokpo-course-guide" id="open-mokpo-course-guide">장소별 방문 안내·검증 근거 보기 →</a></div></div>';
       initSavedMokpoCourseMap(course);
       $('#open-mokpo-course-guide').onclick=event=>{event.preventDefault();nav('themeExplanation');};
     } catch(error) {
@@ -2280,7 +2393,7 @@
       const countExceptionHtml=route.placeCountException?'<p class="notice warn">'+esc(route.stops.length)+'곳으로 저장: '+esc(route.placeCountException.reason)+'</p>':'';
       state.weekdayRouteGuide={title:route.title,html:'<p class="notice warn">'+esc(selectedDate)+' · '+esc(status)+' 방문 시각별 개점·마감, 공휴일·임시휴무, 실제 출입구는 아직 검증되지 않았습니다.</p>'+(changeSummary?'<p>'+esc(changeSummary)+'</p>':'')+(holidayWarning?'<p class="notice warn">'+esc(holidayWarning)+'</p>':'')+'<p>'+esc(closure)+'</p>'+issueHtml+fallbackHtml+countExceptionHtml+'<section class="saved-route-itinerary" aria-label="장소별 방문 안내">'+guideRows+'</section><p class="small">보행 길선: <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener noreferrer">FOSSGIS OSRM foot</a>·OpenStreetMap, '+esc(route.checkedOn)+' 조회. 지도 선은 보행 API가 반환한 구간만 표시하며 버스·길선 미확인 구간은 연결하지 않습니다. 체류·대기·탑승시간은 도보 합계에서 제외합니다.</p>'+(route.holidayVariant?'':'<a class="btn btn-outline" href="./'+(route.validFrom?'theme-route-updates.gpx':'theme-weekday-routes.gpx')+'" download>요일별 전체 GPX 받기</a>')};
       root.classList.remove('result-list-view');
-      root.innerHTML='<div class="card saved-theme-route-card"><span class="eyebrow">'+esc(selectedDate)+' · 적용 요일 '+esc(route.dayNames.join('·'))+' · '+(issues.length?'검토 중':'보행 길선 확인')+'</span><h2>'+esc(route.title)+'</h2><p class="saved-theme-route-trip"><strong>'+esc(first.name)+' → '+esc(last.name)+'</strong></p><p class="saved-theme-route-summary">보행 API 길선 약 '+(route.walkMeters/1000).toFixed(2)+'km · '+route.walkMinutes+'분 · 방문 '+route.stops.length+'곳'+(route.busCount?' · 버스 '+route.busCount+'구간':'')+'</p><p class="notice '+(issues.length?'warn':'')+'">'+esc(status)+'</p>'+(changeSummary?'<p class="notice warn">'+esc(changeSummary)+'</p>':'')+(holidayWarning?'<p class="notice warn">'+esc(holidayWarning)+'</p>':'')+'<p class="small">'+esc(closure)+'</p>'+issueHtml+fallbackHtml+countExceptionHtml+'<div class="route-result-map-wrap"><div id="route-result-map" role="img" aria-label="'+esc(route.title)+' 요일별 방문 번호와 보행 API 길선 지도"></div><p class="small">번호는 방문 순서입니다. 초록 선은 보행 API 길선이며 버스 구간은 선으로 잇지 않았습니다.</p></div><section class="saved-theme-route-stops" aria-label="번호별 방문 장소와 이동 거리·시간">'+rows+'</section><div class="saved-theme-route-links"><button type="button" class="btn btn-primary" id="import-theme-route-plan">내 계획표에 넣기</button><a href="#weekday-guide" id="open-weekday-route-guide">장소별 방문 안내·검증 근거 보기 →</a></div></div>';
+      root.innerHTML='<div class="card saved-theme-route-card"><span class="eyebrow">'+esc(selectedDate)+' · 적용 요일 '+esc(route.dayNames.join('·'))+' · '+(issues.length?'검토 중':'보행 길선 확인')+'</span><h2>'+esc(route.title)+'</h2><p class="saved-theme-route-trip"><strong>'+esc(first.name)+' → '+esc(last.name)+'</strong></p><p class="saved-theme-route-summary">보행 API 길선 약 '+(route.walkMeters/1000).toFixed(2)+'km · '+route.walkMinutes+'분 · 방문 '+route.stops.length+'곳'+(route.busCount?' · 버스 '+route.busCount+'구간':'')+'</p><p class="notice '+(issues.length?'warn':'')+'">'+esc(status)+'</p>'+(changeSummary?'<p class="notice warn">'+esc(changeSummary)+'</p>':'')+(holidayWarning?'<p class="notice warn">'+esc(holidayWarning)+'</p>':'')+'<p class="small">'+esc(closure)+'</p>'+issueHtml+fallbackHtml+countExceptionHtml+'<div class="route-result-map-wrap"><div id="route-result-map" role="region" aria-label="'+esc(route.title)+' 요일별 방문 번호와 보행 API 길선 지도"></div><p class="small">번호는 방문 순서입니다. 초록 선은 보행 API 길선이며 버스 구간은 선으로 잇지 않았습니다.</p></div><section class="saved-theme-route-stops" aria-label="번호별 방문 장소와 이동 거리·시간">'+rows+'</section><div class="saved-theme-route-links"><button type="button" class="btn btn-primary" id="import-theme-route-plan">내 계획표에 넣기</button><a href="#weekday-guide" id="open-weekday-route-guide">장소별 방문 안내·검증 근거 보기 →</a></div></div>';
       initSavedWeekdayRouteMap(route);
       $('#open-weekday-route-guide').onclick=(event)=>{event.preventDefault();nav('weekdayGuide');};
       $('#import-theme-route-plan').onclick=()=>importThemeRoutePlan(route);
@@ -2307,7 +2420,8 @@
       const point=[stop.lat,stop.lon];bounds.extend(point);
       L.marker(point,{icon:L.divIcon({className:'route-map-pin',html:'<span>'+(index+1)+'</span>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(map).bindTooltip((index+1)+'. '+stop.name);
     });
-    if(bounds.isValid()) map.fitBounds(bounds,{padding:[32,32],maxZoom:15});
+    fitLodgingMapBounds(map,bounds,{padding:[32,32],maxZoom:15});
+    mountLeafletLodgingPins(map);
     setTimeout(()=>{if(state.resultMap===map)map.invalidateSize();},50);
   }
   function renderWeekdayRouteGuide() {
@@ -2333,7 +2447,8 @@
       bounds.extend(point);
       L.marker(point,{icon:L.divIcon({className:'route-map-pin',html:'<span>'+(index+1)+'</span>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(map).bindTooltip((index+1)+'. '+stop.name);
     });
-    if(bounds.isValid()) map.fitBounds(bounds,{padding:[32,32],maxZoom:15});
+    fitLodgingMapBounds(map,bounds,{padding:[32,32],maxZoom:15});
+    mountLeafletLodgingPins(map);
     setTimeout(()=>{if(state.resultMap===map)map.invalidateSize();},50);
   }
   function renderThemeCourseExplanation() {
@@ -2395,7 +2510,7 @@
       state.gyeongjuRouteGuide={title:p.title,html:'<p class="notice warn">'+dateNotice+'</p><p>기본 출발 '+esc(p.startTime||'10:00')+' · '+esc(p.originArea||'경주 시내 숙소권')+'</p><p>테마 후보 '+(p.placePoolCount||p.stopCount)+'곳 중 방문 '+p.stopCount+'곳 · 카페 '+p.cafeCount+'곳 · 도보 '+(p.walkingDistanceMeters/1000).toFixed(2)+'km'+busText+'</p>'+routeFlowNote+'<p>'+esc(p.breakfastRule||'09:00 이전 출발이면 시내에서 아침 식사 후 합류')+'</p><section class="saved-route-itinerary" aria-label="장소별 상세 방문 안내">'+timelineRows+'</section>'+offsetNote+accessNotes+optional+'<p class="small saved-route-source">도보 이동 약 '+p.walkingMinutes+'분 · 확인 '+esc(p.checkedAt)+' · '+walkingSource+' · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>. 버스 구간과 방문·식사 체류시간은 도보 시간에 포함하지 않습니다. 운영시간·현장 통제·귀환 교통은 방문일에 확인하세요.</p><a class="btn btn-outline" href="./gyeongju-six-theme-routes.gpx" download>보행 구간 GPX 받기</a>'};
       root.classList.remove('result-list-view');
       $('.routes-page')?.classList.remove('has-route-result');
-      root.innerHTML='<div class="card saved-theme-route-card"><span class="eyebrow">저장된 테마 루트 초안</span><h2>'+esc(p.title)+'</h2><p class="saved-theme-route-description">'+esc(description)+'</p><p class="saved-theme-route-trip"><strong>'+esc(first)+' → '+esc(last)+'</strong></p><p class="saved-theme-route-summary">기본 출발 '+esc(p.startTime||'10:00')+' · 도보 거리 합계(확인 구간) 약 '+(p.walkingDistanceMeters/1000).toFixed(2)+'km · 방문 '+p.stopCount+'곳'+busText+'</p><div class="route-result-map-wrap"><div id="route-result-map" role="img" aria-label="'+esc(p.title)+' 번호 방문 핀과 확인된 보행 구간 지도"></div><p class="small">'+routeMapCaption+'</p></div><section class="saved-theme-route-stops" aria-label="번호별 방문 장소와 이동 거리·시간">'+compactRows+'</section><div class="saved-theme-route-links"><a href="#route-guide" id="open-gyeongju-route-guide">장소별 방문 안내·검증 근거 보기 →</a></div></div>';
+      root.innerHTML='<div class="card saved-theme-route-card"><span class="eyebrow">저장된 테마 루트 초안</span><h2>'+esc(p.title)+'</h2><p class="saved-theme-route-description">'+esc(description)+'</p><p class="saved-theme-route-trip"><strong>'+esc(first)+' → '+esc(last)+'</strong></p><p class="saved-theme-route-summary">기본 출발 '+esc(p.startTime||'10:00')+' · 도보 거리 합계(확인 구간) 약 '+(p.walkingDistanceMeters/1000).toFixed(2)+'km · 방문 '+p.stopCount+'곳'+busText+'</p><div class="route-result-map-wrap"><div id="route-result-map" role="region" aria-label="'+esc(p.title)+' 번호 방문 핀과 확인된 보행 구간 지도"></div><p class="small">'+routeMapCaption+'</p></div><section class="saved-theme-route-stops" aria-label="번호별 방문 장소와 이동 거리·시간">'+compactRows+'</section><div class="saved-theme-route-links"><a href="#route-guide" id="open-gyeongju-route-guide">장소별 방문 안내·검증 근거 보기 →</a></div></div>';
       initSavedGyeongjuRouteMap(feature,[]);
       $('#open-gyeongju-route-guide').onclick=(event)=>{event.preventDefault();nav('routeGuide');};
     } catch(error) {
@@ -2434,7 +2549,8 @@
       const label=(meal.slot==='점심'?'점심':'저녁')+' · '+meal.name;
       L.marker(point,{icon:L.divIcon({className:'route-map-pin route-map-pin--meal',html:'<span>'+meal.sequence+'</span>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(map).bindTooltip(meal.sequence+'. '+label);
     });
-    map.fitBounds(bounds,{padding:[32,32],maxZoom:15});
+    fitLodgingMapBounds(map,bounds,{padding:[32,32],maxZoom:15});
+    mountLeafletLodgingPins(map);
     setTimeout(()=>{if(state.resultMap===map)map.invalidateSize();},50);
   }
   function presentRouteResult(chosen) {
@@ -2513,7 +2629,8 @@
       L.marker(middle,{interactive:false,icon:L.divIcon({className:'route-map-arrow'+(busConnector?' route-map-arrow--bus':''),html:'<span style="transform:rotate(' + angle + 'deg)">➜</span>',iconSize:[25,25],iconAnchor:[12,12]})}).addTo(map);
       if(busConnector) L.marker([middle[0]+(i%2===0?0.0012:-0.0012),middle[1]],{interactive:false,icon:L.divIcon({className:'route-map-bus-label',html:'🚌 '+esc(leg.buses||'버스')+' · 약 '+(leg.busDistanceMetersApprox/1000).toFixed(1)+'km',iconSize:[108,24],iconAnchor:[54,12]})}).addTo(map);
     }
-    map.fitBounds(bounds,{padding:[35,35],maxZoom:15});
+    fitLodgingMapBounds(map,bounds,{padding:[35,35],maxZoom:15});
+    mountLeafletLodgingPins(map);
     setTimeout(() => { if (state.resultMap === map) map.invalidateSize(); },50);
   }
   async function confirmedWalk(a,b) {
@@ -2777,12 +2894,14 @@
     if (state.view === 'routeMap' && state.journey === j) renderRouteMap();
   }
   async function initJourneyMap(j) {
+    const element = $('#journey-map');
+    const center = [(j.origin.lat+j.target.lat)/2,(j.origin.lon+j.target.lon)/2];
     if (KAKAO_KEY) {
       try {
         await loadKakao();
-        if (!$('#journey-map')) return;
-        const map = new kakao.maps.Map($('#journey-map'), {
-          center: kakaoPoint((j.origin.lat+j.target.lat)/2,(j.origin.lon+j.target.lon)/2),
+        if (!element.isConnected) return;
+        const map = new kakao.maps.Map(element, {
+          center: kakaoPoint(...center),
           level: kakaoLevel(14)
         });
         if (!isLodgingPoint(j.origin)) new kakao.maps.Marker({position:kakaoPoint(j.origin.lat,j.origin.lon),map});
@@ -2797,12 +2916,15 @@
         const bounds = new kakao.maps.LatLngBounds();
         bounds.extend(kakaoPoint(j.origin.lat,j.origin.lon)); bounds.extend(kakaoPoint(j.target.lat,j.target.lon));
         if (j.savedBus) for (const stop of [j.savedBus.boardingStop,j.savedBus.alightingStop]) bounds.extend(kakaoPoint(stop.lat,stop.lon));
+        nearbyAccountLodgings(...center).forEach(place => bounds.extend(kakaoPoint(...pinPoint(place))));
         map.setBounds(bounds);
+        mountKakaoLodgingPins(map, element);
         setTimeout(() => map.relayout(),50);
         return;
       } catch { toast('카카오맵 연결에 실패해 기존 지도를 표시합니다.'); }
     }
-    const map = L.map('journey-map').setView([(j.origin.lat+j.target.lat)/2,(j.origin.lon+j.target.lon)/2],14);
+    if (!element.isConnected) return;
+    const map = L.map(element).setView(center,14);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
     if (!isLodgingPoint(j.origin)) L.circleMarker([j.origin.lat,j.origin.lon],{radius:8,color:'#155170'}).addTo(map).bindTooltip('출발');
     if (!isLodgingPoint(j.target)) L.circleMarker([j.target.lat,j.target.lon],{radius:8,color:'#0c8f71'}).addTo(map).bindTooltip('도착');
@@ -2812,7 +2934,8 @@
     if (line || !j.savedBus) L.polyline(line ? line.map(([lon,lat]) => [lat,lon]) : [[j.origin.lat,j.origin.lon],[j.target.lat,j.target.lon]],{color:line ? '#0c8f71' : '#718b94',dashArray:line ? undefined : '5,9'}).addTo(map);
     const bounds=[[j.origin.lat,j.origin.lon],[j.target.lat,j.target.lon]];
     if (j.savedBus) bounds.push([j.savedBus.boardingStop.lat,j.savedBus.boardingStop.lon],[j.savedBus.alightingStop.lat,j.savedBus.alightingStop.lon]);
-    map.fitBounds(bounds,{padding:[40,40],maxZoom:15});
+    fitLodgingMapBounds(map,bounds,{padding:[40,40],maxZoom:15});
+    mountLeafletLodgingPins(map);
     setTimeout(() => map.invalidateSize(),50);
   }
   function renderRouteMap() {
@@ -2862,19 +2985,18 @@
   document.addEventListener('error',event=>{const img=event.target;if(img.tagName!=='IMG'||!img.closest('.place-visual'))return;const visual=img.closest('.place-visual');img.remove();visual.dataset.kind='decoration';const caption=visual.querySelector('.media-caption');if(caption)caption.textContent='유형 이미지';},true);
   document.addEventListener('keydown',event=>{const current=event.target.closest?.('[role="tab"]');if(!current||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;const group=current.closest('[role="tablist"]');const tabs=[...group.querySelectorAll('[role="tab"]')];const i=tabs.indexOf(current);const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(i+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;event.preventDefault();const label=group.getAttribute('aria-label');tabs[next].click();document.querySelector('[role="tablist"][aria-label="'+CSS.escape(label)+'"] [aria-selected="true"]')?.focus();});
   document.querySelectorAll('[data-nav]').forEach(b=>{b.querySelector('span').innerHTML=uiIcon(b.dataset.nav==='region'?'map':b.dataset.nav);b.onclick=()=>b.dataset.nav==='home'?window.location.assign('/'):nav(b.dataset.nav);});
-  window.addEventListener('online', () => { statusConnection(); render(); });
+  window.addEventListener('online', () => { statusConnection(); refreshAccountLodgings().then(render); });
   window.addEventListener('offline', () => { statusConnection(); render(); });
   Promise.allSettled([
     activeRegion.placesFile ? fetch(activeRegion.placesFile, {cache:'no-store'}).then((r) => { if (!r.ok) throw Error(); return r.json(); }) : Promise.resolve({places:[]}),
     activeRegion.lodgingsFile ? fetch(activeRegion.lodgingsFile, {cache:'no-store'}).then((r) => { if (!r.ok) throw Error(); return r.json(); }) : Promise.resolve({lodgings:[]}),
-    window.HangeoreumLodgings?.list ? window.HangeoreumLodgings.list() : Promise.resolve([])
-  ]).then(([placesResult,lodgingsResult,accountLodgingsResult]) => {
+    refreshAccountLodgings()
+  ]).then(([placesResult,lodgingsResult]) => {
     state.places = placesResult.status === 'fulfilled' ? placesResult.value.places || [] : [];
     state.lodgings = lodgingsResult.status === 'fulfilled' ? (lodgingsResult.value.lodgings || []).map((place) => {
       const pin = lodgingPins[place.id];
       return pin?.address === place.address && Number.isFinite(pin.lat) && Number.isFinite(pin.lon) ? {...place,lat:pin.lat,lon:pin.lon} : place;
     }) : [];
-    state.accountLodgings = accountLodgingsResult.status === 'fulfilled' ? accountLodgingsResult.value.filter(coord).map((place)=>({...place,id:'account-lodging:'+place.id,category:'custom',locationText:place.address})) : [];
     render();
     loadSavedBusLegs().then(()=>{ if(state.view==='routes' && state.route.results?.length) showRouteResults(); });
     if (placesResult.status !== 'fulfilled') toast('장소 자료를 불러오지 못했습니다. 저장한 계획은 볼 수 있습니다.');
