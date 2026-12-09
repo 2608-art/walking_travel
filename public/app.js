@@ -588,7 +588,7 @@
   function placeQuickDetailsHtml(p) {
     const info=p.priceInfo, foodLike=['food','cafe','market'].includes(p.category);
     const focusTitle=foodLike?'대표 메뉴·판매 정보':'주요 이용 정보';
-    const menuLabel=info?.label || (foodLike?'대표 메뉴 정보 미확인':'세부 이용·판매 정보 미확인');
+    const menuLabel=info?.label || p.menuText || (foodLike?'대표 메뉴 정보 미확인':'세부 이용·판매 정보 미확인');
     const price=info?.price || '가격 정보 미확인';
     const description=p.description || '간단한 소개를 아직 정리하지 못했어요.';
     const rating=p.rating!=null?'<p class="place-quick-rating">'+esc(p.ratingSource||'지도 평점')+' '+esc(p.rating.toFixed(1))+' / 5'+(p.ratingCount?' · '+esc(p.ratingCount)+'건':'')+'</p>':'';
@@ -851,8 +851,8 @@
       if (container === $('#map')) geocodeAddressPlaces(list, map, colors, container);
     }).catch(() => {});
     const atInitialRegionCenter=Math.abs(state.mapCenter[0]-REGION_CENTER[0])<.0001&&Math.abs(state.mapCenter[1]-REGION_CENTER[1])<.0001;
-    if (!state.mapLocked && pinned.length && (state.categories.size || activeRegion.id==='gyeongju' || (activeRegion.id==='pohang'&&atInitialRegionCenter))) {
-      map.fitBounds(pinned.map(pinPoint), { padding: [25, 25], maxZoom: activeRegion.id==='pohang' ? 12 : 14 });
+    if (!state.mapLocked && pinned.length && (state.categories.size || activeRegion.id==='gyeongju' || (activeRegion.initialMapMaxZoom && atInitialRegionCenter))) {
+      map.fitBounds(pinned.map(pinPoint), { padding: [25, 25], maxZoom: activeRegion.initialMapMaxZoom ?? 14 });
     }
     map.on('moveend', () => { state.mapCenter = [map.getCenter().lat, map.getCenter().lng]; state.mapZoom = map.getZoom(); });
     setTimeout(() => map.invalidateSize(), 50);
@@ -933,7 +933,9 @@
     }
     const visiblePins=list.filter((place)=>hasPin(place)&&!place.hideMapPin).map(pinPoint);
     const stillAtRegionCenter=Math.abs(state.mapCenter[0]-REGION_CENTER[0])<.0001&&Math.abs(state.mapCenter[1]-REGION_CENTER[1])<.0001;
-    if(activeRegion.id==='pohang'&&!state.mapLocked&&stillAtRegionCenter&&visiblePins.length>1) map.fitBounds(visiblePins,{padding:[30,30],maxZoom:12});
+    if (activeRegion.initialMapMaxZoom && !state.mapLocked && stillAtRegionCenter && visiblePins.length > 1) {
+      map.fitBounds(visiblePins, {padding:[30,30], maxZoom:activeRegion.initialMapMaxZoom});
+    }
   }
   function focusMapPlace(id) {
     if (state.mapFocusedPlace === id) { selectPlace(id); return; }

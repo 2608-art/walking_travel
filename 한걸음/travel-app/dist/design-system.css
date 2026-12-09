@@ -173,6 +173,27 @@ small, .small { font-size: var(--type-caption); line-height: 1.65; color: var(--
 .reservation-facts { margin: 20px 0; }
 .reservation-facts h2 { margin-bottom: 10px; }
 .reservation-facts a { display: inline-block; margin: 4px 0; overflow-wrap: anywhere; }
+.discovery-card { padding-bottom: 12px; }
+.discovery-card-image { display:block; width:100%; padding:0; border:0; background:transparent; color:inherit; cursor:pointer; }
+.discovery-card-image:focus-visible,.discovery-card-title:focus-visible,.place-quick-info-trigger:focus-visible { outline:3px solid var(--mint-dark); outline-offset:2px; }
+.discovery-card-heading { display:flex; align-items:center; gap:5px; padding:0 9px; }
+.discovery-card-title { flex:1; min-width:0; min-height:44px; padding:0; border:0; background:transparent; color:var(--ink); text-align:left; cursor:pointer; }
+.discovery-card .discovery-card-title strong { margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.92rem; }
+.place-quick-info-trigger { flex:none; min-height:40px; padding:5px 8px; border:1px solid var(--line); border-radius:10px; background:#f5f5e9; color:var(--ink2); font-size:.7rem; font-weight:700; white-space:nowrap; cursor:pointer; }
+.place-quick-info-trigger:hover,.place-quick-info-trigger[aria-expanded=true] { border-color:var(--mint-dark); background:#e9f1df; color:var(--ink); }
+.discovery-card-heading+small { display:block; margin:0 11px; font-size:.68rem; }
+.place-quick-popover { position:fixed; z-index:8000; max-width:calc(100vw - 24px); max-height:min(62vh,420px); overflow:auto; padding:15px; border:1px solid var(--line); border-radius:17px; background:var(--paper); color:var(--ink); box-shadow:0 14px 42px #12334835; }
+.place-quick-popover>header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding-bottom:10px; border-bottom:1px solid var(--line); }
+.place-quick-popover>header span { color:var(--mint-dark); font-size:.72rem; font-weight:700; }
+.place-quick-popover h2 { margin:3px 0 0; font-size:1.05rem; line-height:1.4; }
+.place-quick-popover>header button { flex:none; width:40px; height:40px; border:1px solid var(--line); border-radius:50%; background:#fff; color:var(--ink); font-size:1.25rem; cursor:pointer; }
+.place-quick-popover-body { padding-top:8px; font-size:.84rem; line-height:1.6; }
+.place-quick-popover-body p { margin:9px 0; }
+.place-quick-popover-body strong { color:var(--ink); }
+.place-quick-description { color:var(--ink2); }
+.place-quick-rating { font-weight:700; }
+.place-quick-source { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:10px; color:var(--muted); font-size:.74rem; }
+.place-quick-caveat { padding-top:8px; border-top:1px dashed var(--line); color:var(--muted); font-size:.72rem; }
 .reservation-warning-list { display: grid; gap: 10px; max-height: 40vh; overflow-y: auto; margin: 16px 0; padding: 0; list-style: none; }
 .reservation-warning-list li { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fffaf0; font-size: 14px; line-height: 1.65; }
 .reservation-warning-list span { color: var(--ink2); }
@@ -462,11 +483,13 @@ small, .small { font-size: var(--type-caption); line-height: 1.65; color: var(--
 .place-price a { display: inline-block; margin-top: 5px; color: #32624e; font-size: .78rem; text-decoration: underline; text-underline-offset: 3px; }
 .place-price .place-price-caveat { margin-bottom: 0; }
 
-.map-quick-add { position: fixed; top: 50%; left: 50%; z-index: 1100; transform: translate(-50%, -50%); display: grid; gap: 5px; width: min(244px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); box-shadow: 0 12px 36px #07192444; }
+.map-quick-add { position: fixed; top: 50%; left: 50%; z-index: 1100; transform: translate(-50%, -50%); display: grid; gap: 5px; width: min(300px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); box-shadow: 0 12px 36px #07192444; }
 #modal-root .modal-backdrop { z-index: 1150; }
-.map-quick-add-name { margin-bottom: 3px; overflow-wrap: anywhere; font-size: .9rem; line-height: 1.35; }
+.map-quick-add-heading { display:flex; align-items:center; justify-content:space-between; gap:7px; min-width:0; margin-bottom:3px; }
+.map-quick-add-name { flex:1; min-width:0; margin:0; overflow-wrap:anywhere; font-size:.9rem; line-height:1.35; }
 .map-quick-add-name { cursor: grab; touch-action: none; user-select: none; }
 .map-quick-add-name.dragging { cursor: grabbing; }
+.map-quick-add-heading .place-quick-info-trigger { min-height:40px; padding:5px 8px; }
 .map-quick-add label { font-size: .76rem; font-weight: 700; color: var(--ink2); }
 .map-quick-add .text-field { min-height: 40px; padding: 7px 9px; font-size: .9rem; }
 .map-quick-transparency { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
