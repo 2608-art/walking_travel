@@ -19,5 +19,6 @@ data.push({id:'gyeongju-station',lat:35.7983772522824,lon:129.138999419567});
 const points=Object.fromEntries(data.filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)).map(p=>[p.id,[p.lon.toFixed(7),p.lat.toFixed(7)]]));
 const source=fs.readFileSync('worker/index.js','utf8').replace('/* REGISTERED_POINTS */ {}',JSON.stringify(points));
 fs.writeFileSync(path.join(output,'server/index.js'),source);
+fs.copyFileSync('worker/account.js',path.join(output,'server/account.js'));
 fs.copyFileSync('.openai/hosting.json',path.join(output,'.openai/hosting.json'));
 console.log('Built latest UI, address search, registered-only route persistence.');

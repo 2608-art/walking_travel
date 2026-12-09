@@ -511,3 +511,34 @@ small, .small { font-size: var(--type-caption); line-height: 1.65; color: var(--
 .saved-route-source{line-height:1.7}
 .saved-route-tabs .filter-chip:focus-visible,.route-theme-choice:focus-visible{outline:3px solid #087a61;outline-offset:2px}
 @media(max-width:620px){.saved-route-stops{grid-template-columns:1fr}.saved-route-tabs{gap:6px}.saved-route-tabs .filter-chip{flex:1 1 42%;white-space:normal}.saved-route-meals>div{grid-template-columns:1fr}.saved-route-meal{padding:10px}}
+
+.lodging-open { white-space: nowrap; padding-inline: 12px; min-height: 40px; }
+.lodging-dialog {
+  width: min(480px, calc(100% - 24px));
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  overflow: auto;
+}
+.lodging-dialog::backdrop { background: #19251a99; }
+.lodging-dialog-head, .lodging-account, .lodging-list li, .lodging-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.lodging-dialog-head { margin-bottom: 12px; }
+.lodging-dialog-head h2 { margin: 0; }
+.lodging-account p { margin: 0; overflow-wrap: anywhere; }
+.lodging-list { display: grid; gap: 8px; padding: 0; margin: 14px 0; list-style: none; }
+.lodging-list li { border-bottom: 1px solid var(--line); padding: 8px 0; }
+.lodging-list small { display: block; color: var(--muted); }
+.lodging-row-actions { flex: none; }
+.lodging-list .btn, .lodging-form .btn { min-height: 44px; }
+.lodging-form { margin-top: 16px; }
+.lodging-form[hidden] { display: none; }
+.lodging-form input { min-width: 0; }
+#lodging-status:not(:empty) { margin-top: 10px; }
+.plan-origin-field + .plan-origin-field { margin-top: 12px; }
+.route-field-header .route-current-btn + .route-current-btn { margin-left: 0; }

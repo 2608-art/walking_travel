@@ -528,7 +528,7 @@
       <div class="diary-section-head"><div><span class="eyebrow">한걸음의 여행지</span><h2>마음이 머무는 곳</h2></div><span class="small">${available.map(x=>esc(x.name)).join(' · ')}</span></div>
       <div class="home-discover-layout"><div class="destination-grid ${available.length===1?'is-single':''}">${available.map(destinationTile).join('')}</div>
       </div>
-      <p class="home-footnote">한 도시씩, 차곡차곡. 걷기 좋은 여행지를 함께 채워갈게요.<span class="photo-attribution">앱에 사용한 <a href="./assets/photos/README.md" target="_blank" rel="noopener">여행지 사진 출처와 이용 조건</a></span></p></section>`;
+      <p class="home-footnote">한 도시씩, 차곡차곡. 걷기 좋은 여행지를 함께 채워갈게요.<span class="photo-attribution">앱에 사용한 <a href="./assets/photos/README.md" target="_blank" rel="noopener">여행지 사진 출처와 이용 조건</a> · <a href="./privacy.html">개인정보 처리 안내</a></span></p></section>`;
     document.querySelectorAll('[data-region]').forEach(b=>b.onclick=()=>{const region=REGIONS.find(x=>x.id===b.dataset.region);if(region)openRegion(region);});
     document.querySelectorAll('[data-home-mood]').forEach(b=>b.onclick=()=>{state.homeMood=b.dataset.homeMood;renderHome();});
     $('#destination-search').onsubmit=e=>{e.preventDefault();const q=$('#destination-query').value.trim();if(!q)return;const region=available.find(x=>x.name.includes(q)||x.teaser.includes(q));if(region){openRegion(region);return;}const p=state.places.find(x=>x.name.includes(q));if(p){state.selected=p.id;state.placeTab='intro';state.placeBack='home';nav('place');}else toast('현재 선택한 지역에서 일치하는 장소를 찾지 못했어요.');};
@@ -1041,7 +1041,7 @@
     const mapped = filled.map((minute, index) => ({minute, number:index + 1, entry:d.entries[minute]}));
     const missing = mapped.filter(({entry}) => !pinPoint(entryPlace(entry) || entry));
     $('#main').innerHTML = '<section class="page planner-page"><button class="back" id="plan-back">← 여행지 지도</button><div class="page-head"><div><div class="eyebrow">나의 하루 계획</div><h1>시간계획표</h1><p>시간은 예상입니다. 실제로 떠날 때 다음 장소의 길을 열어보세요.</p></div><div class="top-actions"><button class="btn btn-outline" id="new-plan">새 계획</button><button class="btn btn-primary" id="save-plan">계획 저장</button></div></div>' +
-      '<section class="plan-map-section" aria-labelledby="plan-map-title"><div class="plan-map-heading"><h2 id="plan-map-title">계획 장소 지도</h2><p>번호는 계획표의 방문 순서입니다.</p></div><div class="plan-origin-field"><label class="field-label" for="plan-origin-query">출발 위치</label><div class="route-place-search"><div class="route-search-line"><input class="text-field" id="plan-origin-query" autocomplete="off" placeholder="등록 장소 또는 주소 검색" aria-controls="plan-origin-matches"><button type="button" class="route-search-icon" id="plan-origin-online" aria-label="출발 위치 주소 검색">🔍</button></div><div class="route-place-selected" id="plan-origin-selected" role="status"></div><div class="route-place-matches" id="plan-origin-matches"></div></div></div>' +
+      '<section class="plan-map-section" aria-labelledby="plan-map-title"><div class="plan-map-heading"><h2 id="plan-map-title">계획 장소 지도</h2><p>번호는 계획표의 방문 순서입니다.</p></div><div class="plan-origin-field"><div class="route-field-header"><label class="field-label" for="plan-origin-query">출발 위치</label><button class="route-current-btn" type="button" id="plan-lodging-origin" aria-label="내 숙소에서 출발 위치 선택">내 숙소</button></div><div class="route-place-search"><div class="route-search-line"><input class="text-field" id="plan-origin-query" autocomplete="off" placeholder="등록 장소 또는 주소 검색" aria-controls="plan-origin-matches"><button type="button" class="route-search-icon" id="plan-origin-online" aria-label="출발 위치 주소 검색">🔍</button></div><div class="route-place-selected" id="plan-origin-selected" role="status"></div><div class="route-place-matches" id="plan-origin-matches"></div></div></div><div class="plan-origin-field"><div class="route-field-header"><span class="field-label">도착 위치</span><button class="route-current-btn" type="button" id="plan-lodging-destination">내 숙소로 도착</button></div><div class="route-place-selected" id="plan-lodging-end"></div></div>' +
       (navigator.onLine && window.L ? '<div id="plan-map" role="img" aria-label="계획표의 방문 순서 번호핀 지도"></div>' : '<p class="plan-map-message">인터넷에 연결하면 지도를 볼 수 있어요.</p>') +
       (missing.length ? '<p class="plan-map-note">' + missing.map(({number}) => number).join(', ') + '번 장소는 위치를 찍으면 지도에 표시돼요.</p>' : '') + '</section>' +
       '<section class="plan-audit card" aria-labelledby="plan-audit-title"><div class="plan-audit-heading"><div><span class="eyebrow">뚜벅이 동선</span><h2 id="plan-audit-title">전체 동선 확인</h2></div><button type="button" class="btn btn-outline btn-sm" id="refresh-plan-audit">다시 확인</button></div><div id="plan-audit-content" role="status" aria-live="polite"></div></section>' +
@@ -1090,6 +1090,23 @@
       d.origin=known.some(item=>item.id===place.id && item.lat===place.lat && item.lon===place.lon) ? place.id : 'custom';
       d.customOrigin=d.origin==='custom' || d.origin.startsWith('lodging-') ? {...place,id:d.origin} : null;
       persistDraft();renderPlan();
+    };
+    $('#plan-lodging-origin').onclick = () => window.HangeoreumLodgings.open(choose);
+    $('#plan-lodging-destination').onclick = () => window.HangeoreumLodgings.open(place => {
+      d.destination = 'custom';
+      d.customDestination = place;
+      persistDraft();
+      renderPlan();
+    });
+    const destination = planDestination(d);
+    $('#plan-lodging-end').innerHTML = '<span>선택한 도착지</span><strong>' + esc(destination?.name || '아직 선택하지 않음') + '</strong>' +
+      (destination ? '<button type="button" class="route-place-clear" id="plan-lodging-end-clear" aria-label="도착지 선택 지우기">×</button>' : '');
+    if (destination) $('#plan-lodging-end-clear').onclick = () => {
+      d.destination = null;
+      d.customDestination = null;
+      d.currentDestination = null;
+      persistDraft();
+      renderPlan();
     };
     const show=(items)=>{
       matches.innerHTML=items.length ? items.map((place,index)=>'<button type="button" class="route-place-match" data-plan-origin="'+index+'"><strong>'+esc(place.name)+'</strong>'+(place.address?'<small>'+esc(place.address)+'</small>':'')+'</button>').join('') : '<p class="small">검색 결과가 없습니다.</p>';
@@ -1390,6 +1407,8 @@
     const field = select.closest('.field-group');
     const places = [STATION, ...routeEngine.prepareRoutePlaces(state.places).filter((p) => coord(p) && !['p41','p51'].includes(p.id))];
     field.querySelector('.field-label').outerHTML = '<div class="route-field-header"><label class="field-label" for="route-' + kind + '-query">' + (isOrigin ? '시작 위치' : '도착 위치') + '</label><button type="button" class="route-current-btn" id="route-' + kind + '-current" aria-label="현재 위치를 ' + (isOrigin ? '시작' : '도착') + ' 위치로 사용">📍 현재 위치</button></div>';
+    field.querySelector('.route-field-header').insertAdjacentHTML('beforeend',
+      '<button type="button" class="route-current-btn" id="route-' + kind + '-lodgings" aria-label="내 숙소에서 ' + (isOrigin ? '시작' : '도착') + ' 위치 선택">내 숙소</button>');
     field.querySelector('#use-location')?.remove();
     select.outerHTML = '<div class="route-place-search"><div class="route-search-line"><input class="text-field" id="route-' + kind + '-query" autocomplete="off" placeholder="장소명 또는 주소 입력" aria-controls="route-' + kind + '-matches"><button type="button" class="route-search-icon" id="route-' + kind + '-online" aria-label="온라인에서 ' + (isOrigin ? '시작' : '도착') + ' 위치 검색" title="온라인 주소·장소 검색">🔍</button></div><div class="route-place-selected" id="route-' + kind + '-selected" role="status"></div><div class="route-place-matches" id="route-' + kind + '-matches"></div></div>';
     const input = $('#route-' + kind + '-query'), matches = $('#route-' + kind + '-matches');
@@ -1402,6 +1421,7 @@
       input.value = ''; matches.innerHTML = '';
       r.results = []; $('#route-results').innerHTML = '';
     };
+    $('#route-' + kind + '-lodgings').onclick = () => window.HangeoreumLodgings.open(place => set('custom', place));
     const current = value() === 'custom' ? (isOrigin ? r.customOrigin : r.customDestination) : value() === 'current' ? r.current : getPlace(value()) || places.find((p) => p.id === value());
     selected.innerHTML = '<span>선택한 위치</span><strong>' + esc(current?.name || STATION.name) + '</strong>';
     const addressQuery = (address) => String(address || '').replace(/\([^)]*\).*$/, '').trim();
