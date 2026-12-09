@@ -1023,7 +1023,7 @@
     form.focus({preventScroll:true});
     mapQuickOutsideHandler = (event) => { if (!form.contains(event.target) && !event.target.closest('#modal-root')) closeMapQuickAdd(); };
     setTimeout(() => { if (mapQuickForm === form) document.addEventListener('pointerdown', mapQuickOutsideHandler, true); }, 0);
-    form.querySelector('[type="button"]').onclick = closeMapQuickAdd;
+    form.querySelector('.map-quick-add-actions [type="button"]').onclick = closeMapQuickAdd;
     form.onsubmit = (event) => {
       event.preventDefault();
       const time = form.querySelector('[type="time"]').value;
