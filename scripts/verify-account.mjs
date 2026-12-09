@@ -90,13 +90,18 @@ try {
   const beta = getCookie(await login('beta'),'__Host-onestep-session');
   assert.equal((await (await call('session',{cookie:alpha})).json()).email,'alpha@example.test');
 
-  const lodging = {name:'대전 테스트 숙소', address:'대전 테스트 주소', lat:36.33, lon:127.43, owner:'beta'};
+  const lodging = {name:'대전 테스트 숙소 이름 '.repeat(20).slice(0,249)+'점', address:'대전 테스트 주소', lat:36.33, lon:127.43, owner:'beta'};
+  assert.equal(lodging.name.length,250);
   assert.equal((await call('lodgings',{method:'POST',cookie:alpha,body:{...lodging,lat:0}})).status,400);
+  assert.equal((await call('lodgings',{method:'POST',cookie:alpha,body:{...lodging,name:lodging.name+'동'}})).status,400);
   assert.equal((await call('lodgings',{method:'POST',cookie:alpha,body:lodging,source:'https://other.test'})).status,403);
   const created = await call('lodgings',{method:'POST',cookie:alpha,body:lodging});
   assert.equal(created.status,201);
-  const {lodging:{id}} = await created.json();
-  assert.equal((await (await call('lodgings',{cookie:alpha})).json()).lodgings[0].id,id);
+  const {lodging:{id,name}} = await created.json();
+  assert.equal(name,lodging.name);
+  const savedLodgings = (await (await call('lodgings',{cookie:alpha})).json()).lodgings;
+  assert.equal(savedLodgings[0].id,id);
+  assert.equal(savedLodgings[0].name,lodging.name);
   assert.deepEqual((await (await call('lodgings',{cookie:beta})).json()).lodgings,[]);
   assert.equal((await call('lodgings/'+id,{method:'DELETE',cookie:beta})).status,404);
 

@@ -209,13 +209,13 @@
       <ul id="lodging-list" class="lodging-list" aria-label="저장한 숙소"></ul>
       <form id="lodging-search-form" class="lodging-form">
         <label class="field-label" for="lodging-query">숙소 이름 또는 주소</label>
-        <div class="route-search-line"><input class="text-field" id="lodging-query" maxlength="100" required autocomplete="off"><button class="btn btn-outline" type="submit">검색</button></div>
+        <div class="route-search-line"><input class="text-field" id="lodging-query" maxlength="250" required autocomplete="off"><button class="btn btn-outline" type="submit">검색</button></div>
       </form>
       <div class="route-place-matches" id="lodging-matches"></div>
       <form id="lodging-add-form" class="lodging-form lodging-add-form" hidden>
         <p id="lodging-selected" class="small"></p>
         <label class="field-label" for="lodging-name">저장할 숙소 이름</label>
-        <div class="route-search-line"><input class="text-field" id="lodging-name" maxlength="80" required><button class="btn btn-primary" type="submit">저장</button></div>
+        <div class="route-search-line"><input class="text-field" id="lodging-name" maxlength="250" required><button class="btn btn-primary" type="submit">저장</button></div>
       </form>
       <p id="lodging-status" class="small" role="status"></p>`);
     view.map = setupLodgingMap(view);
@@ -248,13 +248,14 @@
       matches.replaceChildren();
       message('숙소를 검색 중이에요…');
       try {
-        const results = (await api(view, '/api/place-search?q=' + encodeURIComponent(query))).results.filter(isPoint).slice(0, 8);
+        const params = new URLSearchParams({q:query, purpose:'lodging'});
+        const results = (await api(view, '/api/place-search?' + params)).results.filter(isPoint).slice(0, 8);
         if (view.signal.aborted) return;
         matches.innerHTML = results.map((entry, index) => `<button type="button" class="route-place-match" data-lodging-result="${index}"><strong>${escape(entry.name)}</strong><small>${escape(entry.address)}</small></button>`).join('');
         matches.querySelectorAll('button').forEach(button => button.onclick = () => {
           selected = results[Number(button.dataset.lodgingResult)];
           $('#lodging-selected').textContent = selected.address;
-          $('#lodging-name').value = selected.name.slice(0, 80);
+          $('#lodging-name').value = selected.name;
           add.hidden = false;
           matches.replaceChildren();
           $('#lodging-name').focus();

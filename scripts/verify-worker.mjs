@@ -20,14 +20,29 @@ const points=JSON.parse(fs.readFileSync('public/places.json','utf8')).places;
 const station={id:'station',lat:34.7914,lon:126.3859}, destination=points.find(p=>p.id==='p8');
 const parameters={mode:'walk',start_id:station.id,end_id:destination.id,start_x:station.lon,start_y:station.lat,end_x:destination.lon,end_y:destination.lat};
 const api=p=>worker.fetch(new Request('https://test.invalid/api/route?'+new URLSearchParams(p)),env);
+const placeSearch=p=>worker.fetch(new Request('https://test.invalid/api/place-search?'+new URLSearchParams(p)),env);
 const count=()=>db.prepare('SELECT COUNT(*) n FROM walk_routes').get().n;
 const busCount=()=>db.prepare('SELECT COUNT(*) n FROM bus_routes').get().n;
 const upstream=globalThis.fetch;
 let calls=0;
+const searchCalls=[];
+const daejeonAddress='대전광역시 서구 둔산중로 8';
+const daejeonLodging='대전 호텔 인터시티';
 let busSeconds=1500, failBus=false, mixedTransit=false, omitWalk=false, failWalk=false, walkCalls=0;
 globalThis.fetch=async url=>{
   calls++;
-  if(url.includes('/local/search/')) return Response.json({documents:[{x:'126.3853',y:'34.7911',address_name:'시험 주소'}]});
+  if(url.includes('/local/search/')) {
+    const request=new URL(url);
+    const kind=request.pathname.split('/').at(-1).split('.')[0];
+    const query=request.searchParams.get('query');
+    searchCalls.push(kind);
+    const address={x:'127.389',y:'36.349',address_name:'대전 서구 탄방동 655',road_address:{address_name:daejeonAddress}};
+    const hotel={x:'127.345',y:'36.354',place_name:'호텔인터시티',road_address_name:'대전 유성구 온천로 92'};
+    const documents=query==='시험 주소' ? [{x:'126.3853',y:'34.7911',address_name:'시험 주소'}] :
+      query===daejeonAddress && kind==='address' ? [address] :
+      query.startsWith(daejeonLodging) && kind==='keyword' ? [hotel] : [];
+    return Response.json({documents});
+  }
   if(url.includes('/publictraffic')) {
     if(failBus) throw Error('upstream unavailable');
     return Response.json({status:'OK',routes:[{properties:{totalTime:busSeconds+1080,totalDistance:7228,transfers:mixedTransit?1:0},steps:[
@@ -48,8 +63,25 @@ try {
   await api({...parameters,start_id:''});await api({...parameters,end_id:'custom'});assert.equal(calls,3);assert.equal(count(),1);
   await api({...parameters,start_x:126.3861234});assert.equal(calls,4);assert.equal(count(),1);
   assert.equal((await api({...parameters,start_y:'NaN'})).status,400);
-  const search=await worker.fetch(new Request('https://test.invalid/api/place-search?q='+encodeURIComponent('시험 주소')),env);
+  const search=await placeSearch({q:'시험 주소'});
   assert.equal(search.status,200);assert.equal((await search.json()).results.length,1);assert.equal(count(),1);
+  assert.deepEqual(searchCalls.splice(0),['address','keyword']);
+  const lodgingSearch=q=>placeSearch({q,purpose:'lodging'});
+  assert.equal((await (await lodgingSearch(daejeonAddress)).json()).results[0].address,daejeonAddress);
+  assert.deepEqual(searchCalls.splice(0),['address']);
+  const longQuery=daejeonLodging.padEnd(250,'숙');
+  assert.equal((await (await lodgingSearch(longQuery)).json()).results[0].name,'호텔인터시티');
+  assert.deepEqual(searchCalls.splice(0),['keyword']);
+  assert.equal((await lodgingSearch(longQuery+'소')).status,400);
+  assert.deepEqual((await (await lodgingSearch('대전 검색 결과 없음')).json()).results,[]);
+  assert.deepEqual(searchCalls.splice(0),['keyword','address']);
+  const capSearch=db.prepare("UPDATE api_usage SET calls=200 WHERE day_kind LIKE ?");
+  capSearch.run('%:place-search:keyword');
+  assert.equal((await placeSearch({q:daejeonAddress})).status,200,'키워드 한도 이후에도 주소 결과 반환');
+  assert.deepEqual(searchCalls.splice(0),['address']);
+  capSearch.run('%:place-search:address');
+  assert.equal((await lodgingSearch(daejeonAddress)).status,429);
+  assert.deepEqual(searchCalls,[]);
   assert.equal(await (await worker.fetch(new Request('https://test.invalid/'),env)).text(),'static-ok');
   db.prepare("UPDATE api_usage SET calls=200 WHERE day_kind LIKE '%:walk'").run();
   assert.equal((await api({...parameters,start_id:'custom'})).status,429);
