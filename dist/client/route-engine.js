@@ -791,6 +791,33 @@
       rows,endWalk,walkMeters:walked,start:minutes(input.start),end:minutes(input.end),endArrival,
       issues:[...new Set(issues)],busRideLimit:60};
   }
+  function estimateDay(input) {
+    const focus = input.routeFocus || 'through';
+    return makeGeographicRoutes(input,focus)[0] || null;
+  }
+  // When the anchor is outside a walkable district, reserve time for both transfers.
+  function estimateDistrictDay(input) {
+    const transferMinutes = 60;
+    const start = minutes(input.start) + transferMinutes;
+    const end = minutes(input.end) - transferMinutes;
+    if (end - start < 45) return null;
+    const asTime = value => String(Math.floor(value / 60)).padStart(2,'0') + ':' + String(value % 60).padStart(2,'0');
+    const hubs = input.places.filter(place => hasCoord(place) && !isExcluded(place) &&
+      distanceKm(input.origin,place) > 1.3 && distanceKm(input.origin,place) <= 15)
+      .map(hub => ({
+        hub, count:input.places.filter(place => place.id !== hub.id && distanceKm(hub,place) <= .8).length,
+        distance:distanceKm(input.origin,hub)
+      }))
+      .filter(candidate => candidate.count >= 2)
+      .sort((a,b) => (b.count - b.distance) - (a.count - a.distance));
+    for (const {hub} of hubs.slice(0,8)) {
+      const district = estimateDay({...input,origin:hub,destination:hub,start:asTime(start),end:asTime(end)});
+      if (!district) continue;
+      const firstVisit = input.places.find(place => place.id === district.rows[0].placeId);
+      return {...district,estimated:true,districtName:firstVisit.name,transferMinutes};
+    }
+    return null;
+  }
   async function generateAdaptive(input) {
     if (input.mealTimes?.length) return generate(input);
     if(!hasCoord(input.origin)||!hasCoord(input.destination) ||
@@ -1098,7 +1125,7 @@
     }
     return [];
   }
-  const api={THEMES,THEME_PRESETS,THEME_START_TIMES,configureRegion,prepareRoutePlaces,themeWindow,themeStartCandidate,SHOP_IDS,EXCLUDED_IDS,minutes,distanceKm,estimate,themeScore,stay,datedHours,generate,generateAdaptive,generateReviewRoute,verifyEditedRoute,reverseRoundTrip,generateThemeDay,mealChoices,recommendMealTimes,restoreFixedMeals,addMeal};
+  const api={THEMES,THEME_PRESETS,THEME_START_TIMES,configureRegion,prepareRoutePlaces,themeWindow,themeStartCandidate,SHOP_IDS,EXCLUDED_IDS,minutes,distanceKm,estimate,themeScore,stay,datedHours,generate,generateAdaptive,estimateDay,estimateDistrictDay,generateReviewRoute,verifyEditedRoute,reverseRoundTrip,generateThemeDay,mealChoices,recommendMealTimes,restoreFixedMeals,addMeal};
   if (typeof module !== 'undefined' && module.exports) module.exports=api;
   if (typeof window !== 'undefined') window.HangeoreumRouteEngine=api;
 })();
