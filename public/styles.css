@@ -49,6 +49,10 @@ main{min-height:calc(100vh - 68px)}.page{max-width:1240px;margin:auto;padding:28
 .theme-place-map-pin{background:transparent;border:0}.theme-place-map-pin svg{display:block;overflow:visible;filter:drop-shadow(0 2px 3px #1e312f88)}
 .account-lodging-map-pin{display:grid;place-items:center;border:2px solid #fffefa;border-radius:50%;background:#1b735f;color:#fff;box-shadow:0 2px 9px #203b3570;font-size:23px;font-weight:800;line-height:1}
 .account-lodging-map-pin span{display:block;margin-top:-2px}
+button.account-lodging-map-pin{width:34px;height:34px;padding:0;cursor:pointer}
+.account-lodging-map-control{min-height:44px;box-shadow:0 1px 5px #203b3540}
+.account-lodging-map-control:focus-visible,.account-lodging-map-pin:focus-visible{outline:3px solid #295caa;outline-offset:2px}
+.account-lodging-popup{max-width:220px;padding:4px;overflow-wrap:anywhere}
 .route-path-choice small{display:block;color:#4e6560}
 #route-result-map.leaflet-container{touch-action:none;overscroll-behavior:contain}
 .route-map-arrow--bus{border-color:#2864c8;color:#2864c8}.route-map-bus-label{display:grid;place-items:center;padding:2px 6px;background:#fff;border:1px solid #2864c8;border-radius:12px;color:#17498f;box-shadow:0 2px 7px #12334833;font-size:.62rem;font-weight:800;white-space:nowrap}
