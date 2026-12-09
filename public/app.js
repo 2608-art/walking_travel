@@ -10,6 +10,7 @@
   const activeRegion = REGIONS.find((region) => region.id === requestedRegion) || REGIONS[0];
   if (!activeRegion) throw Error('지역 설정을 불러오지 못했습니다.');
   const initialView = requestedView === 'map' ? 'region'
+    : requestedView === 'trip' && activeRegion.placesFile ? 'multiday'
     : requestedView === 'routes' ? (activeRegion.themeCount ? 'routes' : 'destination')
     : requestedView === 'destination' || !activeRegion.placesFile ? 'destination' : 'home';
   const REGION_CENTER = activeRegion.center;
@@ -30,6 +31,7 @@
     {id:'bulguksa',name:'불국사 마을',description:'불국사 경내와 박물관, 마을 문화공간을 걷는 코스',icon:'culture',art:'bulguksa',count:7}
   ];
   const routeEngine = window.HangeoreumRouteEngine;
+  const tripDays = window.HangeoreumTripDays;
   const planAudit = window.HangeoreumPlanAudit;
   const tripBudget = window.HangeoreumBudget;
   const budgetUI = window.HangeoreumBudgetUI;
@@ -319,6 +321,7 @@
     draft: load(STORAGE_DRAFT, null) || { id: null, title: '나의 ' + activeRegion.name + ' 하루', date: today(), start: '09:00', end: '24:00', origin: null, theme:'balanced', mealTimes:[], solo:false, entries: {}, pending:[] },
     saved: load(STORAGE_SAVED, []),
     route: { date: today(), start: '10:00', themeStart:'10:00', end: '24:00', origin: STATION.id, destination:STATION.id, mode:requestedView === 'routes' ? 'theme' : 'custom', theme:requestedTheme || 'first', solo:false, must: '', mustOptional:false, focus:'through', results: [], baseResults:[], selected: -1 },
+    multiDay: {date:today(), count:2, start:'10:00', end:'18:00', lodging:null, days:[], returnView:'region'},
     pinMode: false, pinSelection: null, searchResults: []
   };
   if (new URLSearchParams(window.location.search).get('show') === 'themes') {
@@ -422,13 +425,14 @@
     statusConnection();
     document.body.classList.toggle('destination-home', state.view === 'home');
     document.body.dataset.view = state.view;
-    document.querySelectorAll('[data-nav]').forEach((b) => { const active = b.dataset.nav === state.view || (b.dataset.nav === 'home' && state.view === 'destination') || (b.dataset.nav === 'region' && ['routes','routeGuide','weekdayGuide','place','routeMap'].includes(state.view)); b.classList.toggle('active', active); b.setAttribute('aria-current', active ? 'page' : 'false'); });
+    document.querySelectorAll('[data-nav]').forEach((b) => { const active = b.dataset.nav === state.view || (b.dataset.nav === 'home' && state.view === 'destination') || (b.dataset.nav === 'region' && ['routes','multiday','routeGuide','weekdayGuide','place','routeMap'].includes(state.view)); b.classList.toggle('active', active); b.setAttribute('aria-current', active ? 'page' : 'false'); });
     if (state.view === 'home') renderHome();
     else if (state.view === 'destination') renderDestination();
     else if (state.view === 'place') renderPlacePage();
     else if (state.view === 'region') renderRegionMap();
     else if (state.view === 'plan') renderPlan();
     else if (state.view === 'routes') renderRoutes();
+    else if (state.view === 'multiday') renderMultiDay();
     else if (state.view === 'themeExplanation') renderThemeCourseExplanation();
     else if (state.view === 'routeGuide') renderGyeongjuRouteGuide();
     else if (state.view === 'weekdayGuide') renderWeekdayRouteGuide();
@@ -661,6 +665,10 @@
     $('#city-back').onclick=()=>nav('home');
     $('#choose-region').onclick=()=>{state.mapCenter=region.center;state.mapZoom=13;state.selected=null;state.categories.clear();state.mapDisplay='map';nav('region');};
     $('#city-plan').onclick=()=>nav('plan');
+    if (hasPlaces) {
+      $('#city-plan').insertAdjacentHTML('beforebegin','<button type="button" class="btn btn-outline" id="city-multi-day">여러 날 루트</button>');
+      $('#city-multi-day').onclick = openMultiDay;
+    }
     if(region.id==='gyeongju'&&tab==='themeDraft')loadGyeongjuThemeCandidateMap();
     $('#discover-custom-route')?.addEventListener('click',()=>{state.route.mode='custom';state.route.results=[];state.route.selected=-1;nav('routes');});
     document.querySelectorAll('[data-city-tab]').forEach(b=>b.onclick=()=>{state.destinationTab=b.dataset.cityTab;if(region.id==='gyeongju'){const url=new URL(location.href);if(state.destinationTab==='themeDraft')url.searchParams.set('tab','themes');else url.searchParams.delete('tab');history.replaceState(null,'',url);}renderDestination();});
@@ -1145,7 +1153,9 @@
       const conflict = Object.entries(draft.entries || {}).find(([at, entry]) => selected < Number(at) + (Number(entry.duration) || 60) && selected + minutes > Number(at));
       if (conflict) return toast(hhmm(Number(conflict[0])) + ' 일정과 시간이 겹칩니다. 다른 시각을 골라 주세요.');
       confirmPlaceReservation([place], () => {
-        draft.entries[selected] = {placeId:place.id, duration:minutes, memo:''};
+        const entry = {placeId:place.id, duration:minutes, memo:''};
+        if (!canAddTripEntry(draft,entry)) return;
+        draft.entries[selected] = entry;
         persistDraft();
         closeMapQuickAdd();
         toast(place.name + '을(를) ' + hhmm(selected) + ' 계획표에 넣었습니다.');
@@ -1274,6 +1284,7 @@
     $('#new-plan').onclick = () => openModal('<h2>새 계획을 시작할까요?</h2><p>현재 계획은 저장하지 않았다면 복구할 수 없습니다.</p><div class="modal-actions"><button class="btn btn-outline" data-close>취소</button><button class="btn btn-primary" id="confirm-new">새 계획</button></div>', () => { $('#confirm-new').onclick = () => { state.draft = { id: null, title: '나의 ' + activeRegion.name + ' 하루', date: today(), start: '09:00', end:'24:00', origin: null, theme:'balanced', mealTimes:[], solo:false, entries: {}, pending:[] }; persistDraft(); closeModal(); renderPlan(); }; });
     $('#plan-title').onchange = (e) => { d.title = e.target.value.trim() || '나의 ' + activeRegion.name + ' 하루'; persistDraft(); };
     $('#plan-date').onchange = (e) => { d.date = e.target.value || today(); persistDraft(); renderPlan(); };
+    mountTripDayNavigation(d);
     $('#plan-start').onchange = (e) => changePlanStart(e.target.value);
     const updatePlanEnd = () => { const value=$('#plan-midnight').checked ? '24:00' : $('#plan-end').value; const end=routeEngine.minutes(value); if (end <= toMin(d.start) || Object.keys(d.entries).some((m) => Number(m) >= end)) { toast('끝낼 시각은 시작과 모든 방문 뒤로 정해 주세요.'); renderPlan(); return; } d.end=value; persistDraft(); renderPlan(); };
     $('#plan-end').onchange = updatePlanEnd;
@@ -1522,6 +1533,7 @@
     const conflict = Object.entries(d.entries).find(([at, existing]) => Number(at) !== minute && selected < Number(at) + (Number(existing.duration) || 60) && selected + duration > Number(at));
     if (conflict) return toast(hhmm(Number(conflict[0])) + ' 일정과 시간이 겹칩니다. 다른 시각을 골라 주세요.');
     confirmPlaceReservation([getPlace(entry.placeId)], () => {
+      if (!canAddTripEntry(d,entry)) return;
       if (minute != null && selected !== minute) delete d.entries[minute];
       d.entries[selected] = entry; state.pinSelection = null; persistDraft(); closeModal(); renderPlan(); toast('계획표에 넣었습니다.');
     });
@@ -1615,14 +1627,18 @@
   function savePlan() {
     const d = JSON.parse(JSON.stringify(state.draft)); d.title = $('#plan-title')?.value.trim() || d.title || '나의 ' + activeRegion.name + ' 하루';
     d.id = d.id || 'plan-' + Date.now(); d.savedAt = new Date().toISOString();
-    state.draft = d; const i = state.saved.findIndex((p) => p.id === d.id);
-    if (i >= 0) state.saved[i] = d; else state.saved.unshift(d);
-    if (save(STORAGE_SAVED,state.saved)) {
-      persistDraft();
-      const audit=state.planAudit;
-      toast(audit.status==='loading' ? '계획을 저장했습니다. 이동 구간 확인은 계속 진행 중입니다.' :
-        audit.legs.some(leg=>leg.status!=='ok') || audit.walkMeters>planAudit.WALK_DAY_METERS || audit.visitIssues.length ? '계획을 저장했습니다. 동선·방문 시각 경고를 출발 전에 다시 확인해 주세요.' : '이 기기에 계획을 저장했습니다.');
-    }
+    if (d.tripId && Object.values(d.entries).some(entry => !canAddTripEntry(d,entry))) return false;
+    const next = load(STORAGE_SAVED,state.saved).slice();
+    const i = next.findIndex(plan => plan.id === d.id);
+    if (i >= 0) next[i] = d; else next.unshift(d);
+    if (!save(STORAGE_SAVED,next)) return false;
+    Object.assign(state.draft,{id:d.id,title:d.title,savedAt:d.savedAt});
+    state.saved = next;
+    persistDraft();
+    const audit=state.planAudit;
+    toast(audit.status==='loading' ? '계획을 저장했습니다. 이동 구간 확인은 계속 진행 중입니다.' :
+      audit.legs.some(leg=>leg.status!=='ok') || audit.walkMeters>planAudit.WALK_DAY_METERS || audit.visitIssues.length ? '계획을 저장했습니다. 동선·방문 시각 경고를 출발 전에 다시 확인해 주세요.' : '이 기기에 계획을 저장했습니다.');
+    return true;
   }
   function routeOrigin() {
     if (state.route.origin === 'current' && state.route.current) return state.route.current;
@@ -1973,6 +1989,8 @@
     const themeNotice=activeRegion.id==='gangneung' ? '요일별로 묶어 저장한 보행 길선을 확인할 수 있습니다. 운영시간과 버스 연결의 미확인 항목은 결과에 표시합니다.' : '요일별로 묶어 저장한 보행 길선을 확인할 수 있습니다. 운영시간과 현장 출입은 방문 전에 다시 확인하세요.';
     const themeCards=activeRegion.id==='gyeongju' ? (r.mode === 'theme' ? '<div class="card route-theme-panel"><p class="small">'+(activeRegion.id==='gyeongju'?'테마를 고르고 저장된 루트 초안을 바로 확인하세요.':'테마 코스는 걷기 좋은 권역의 하루 동선을 자동으로 짭니다. 방문 시간과 식사·카페 휴식도 선택한 날짜의 운영정보를 고려해 배치합니다.')+'</p><div class="route-theme-grid">' + routeThemeOptions.filter((t) => t.id !== 'balanced').map((t) => '<button type="button" class="route-theme-choice ' + (r.theme === t.id ? 'active' : '') + '" data-theme-choice="' + t.id + '" aria-pressed="' + (r.theme === t.id) + '"><strong>' + esc(t.name) + '</strong><small>' + esc(t.description||routeEngine.THEME_PRESETS[t.id].description) + '</small></button>').join('') + '</div><p class="small">선택한 코스: ' + esc(routeThemeOptions.find(t=>t.id===r.theme)?.description||routeEngine.THEME_PRESETS[r.theme]?.description||'') + '</p></div>' : '') : (r.mode === 'theme' ? '<div class="card route-theme-panel"><p class="small">'+themeNotice+'</p><div class="route-theme-grid">' + routeEngine.THEMES.filter((t) => t.id !== 'balanced').map((t) => '<button type="button" class="route-theme-choice ' + (r.theme === t.id ? 'active' : '') + '" data-theme-choice="' + t.id + '"><strong>' + esc(t.name) + '</strong><small>' + esc(routeEngine.THEME_PRESETS[t.id].description) + '</small></button>').join('') + '</div><p class="small">선택한 테마: ' + esc(routeEngine.THEME_PRESETS[r.theme]?.description || '') + '</p></div>' : '');
     $('#main .page-head').insertAdjacentHTML('afterend', modeTabs+themeCards);
+    $('.route-mode-tabs').insertAdjacentHTML('beforeend','<button type="button" class="filter-chip" id="open-multi-day">여러 날 루트</button>');
+    $('#open-multi-day').onclick = openMultiDay;
     if(activeRegion.id==='gyeongju' && r.mode==='theme') {
       $('#main .page-head .eyebrow').textContent='테마별 루트 초안';
       $('#main .page-head h1').textContent='테마 루트';
@@ -2054,6 +2072,200 @@
     if (r.mode==='theme') renderThemeComparison();
     mountRouteBudgetSettings();
   }
+  function renderMultiDay() {
+    const trip = state.multiDay;
+    const back = trip.returnView;
+    $('#main').innerHTML = `<section class="page">
+      <button type="button" class="back" id="multi-day-back">← 이전 화면</button>
+      <div class="page-head"><div><h1>여러 날 루트</h1><p>${esc(activeRegion.name)}에서 날짜마다 다른 장소를 방문하는 코스를 만들어요.</p></div></div>
+      <form class="card" id="multi-day-form">
+        <div class="form-grid">
+          <div class="field-group"><label class="field-label" for="trip-start-date">첫날 날짜</label><input class="text-field" id="trip-start-date" type="date" value="${esc(trip.date)}" required></div>
+          <div class="field-group"><label class="field-label" for="trip-days">여행 기간</label><select class="text-field" id="trip-days">${tripDays.counts.map(count => `<option value="${count}" ${trip.count === count ? 'selected' : ''}>${count - 1}박 ${count}일</option>`).join('')}</select></div>
+          <div class="field-group"><label class="field-label" for="trip-start-time">매일 시작</label><input class="text-field" id="trip-start-time" type="time" value="${esc(trip.start)}" required></div>
+          <div class="field-group"><label class="field-label" for="trip-end-time">매일 종료</label><input class="text-field" id="trip-end-time" type="time" value="${esc(trip.end)}" required></div>
+        </div>
+        <p id="trip-anchor">매일 출발·도착 · <strong>${esc(trip.lodging?.name || STATION.name)}</strong></p>
+        <div class="top-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="trip-lodging">내 숙소 선택</button>
+          ${trip.lodging ? '<button type="button" class="btn btn-outline btn-sm" id="trip-station">역으로 변경</button>' : ''}
+        </div>
+        <div class="modal-actions"><button type="submit" class="btn btn-primary" id="trip-generate">여러 날 루트 만들기</button></div>
+      </form>
+      <p id="trip-progress" role="status" aria-live="polite"></p>
+      <div id="trip-results"></div>
+    </section>`;
+    $('#multi-day-back').onclick = () => nav(back);
+    const form = $('#multi-day-form');
+    const readInputs = () => {
+      trip.date = $('#trip-start-date').value;
+      trip.count = Number($('#trip-days').value);
+      trip.start = $('#trip-start-time').value;
+      trip.end = $('#trip-end-time').value;
+    };
+    form.onchange = () => {
+      readInputs();
+      trip.days = [];
+      showMultiDayResults();
+    };
+    $('#trip-lodging').onclick = () => window.HangeoreumLodgings.open(place => {
+      if (!coord(place)) return toast('숙소 위치를 확인하지 못했습니다.');
+      const city = activeRegion.name;
+      const matchesCity = String(place.locationText || place.address || '').split(/\s+/)
+        .some(part => [city,city + '시',city + '광역시'].includes(part));
+      if (!matchesCity) return toast(activeRegion.name + '에 있는 숙소를 선택해 주세요.');
+      readInputs();
+      trip.lodging = {...place, id:'custom'};
+      trip.days = [];
+      renderMultiDay();
+    });
+    if ($('#trip-station')) $('#trip-station').onclick = () => {
+      readInputs();
+      trip.lodging = null;
+      trip.days = [];
+      renderMultiDay();
+    };
+    form.onsubmit = async event => {
+      event.preventDefault();
+      readInputs();
+      const dates = tripDays.travelDates(trip.date,trip.count);
+      if (!dates.length || !trip.start || !trip.end || toMin(trip.start) >= toMin(trip.end)) {
+        return toast('날짜를 고르고 종료 시각을 시작 시각보다 뒤로 정해 주세요.');
+      }
+      const progress = $('#trip-progress');
+      const controls = form.querySelectorAll('input, select, button');
+      controls.forEach(control => { control.disabled = true; });
+      trip.days = [];
+      showMultiDayResults();
+      const anchor = trip.lodging || STATION;
+      const {start,end} = trip;
+      let routeServiceAvailable = navigator.onLine;
+      const routeProvider = async (from,to) => {
+        if (!routeServiceAvailable) throw new Error('경로 조회 불가');
+        try { return (await getRoute('walk',from,to))[0]; }
+        catch (error) {
+          if (/조회하지 못|연결하지 못|50[23]|429|안전 한도|Failed to fetch|Unexpected token/.test(error.message)) routeServiceAvailable = false;
+          throw error;
+        }
+      };
+      const places = routeEngine.prepareRoutePlaces(state.places).filter(place =>
+        coord(place) && !routeEngine.EXCLUDED_IDS.has(place.id) && !place.accessConstraint);
+      try {
+        const days = await tripDays.generate({
+          dates, places, origin:anchor, destination:anchor,
+          cancelled:() => !form.isConnected,
+          onDay:index => { progress.textContent = index + '일차 방문 장소와 이동 시간을 확인하고 있어요.'; },
+          generateDay: async ({date,places}) => {
+            const input = {
+              places, date, start, end, origin:anchor, destination:anchor, theme:'balanced',
+              allowRestStops:true, maxStops:6, variants:1, routeProvider,
+              validate:(place,minute,duration,day) => evaluate({placeId:place.id,duration},minute,day)
+            };
+            const estimate = routeEngine.estimateDay(input);
+            if (!estimate) return routeEngine.estimateDistrictDay(input);
+            const checked = routeServiceAvailable
+              ? await routeEngine.verifyEditedRoute(estimate,input).catch(() => null)
+              : null;
+            return checked || {...estimate, estimated:true};
+          }
+        });
+        if (!form.isConnected) return;
+        trip.days = days;
+        trip.anchor = anchor;
+        progress.textContent = '날짜별 추천을 만들었어요.';
+        showMultiDayResults();
+      } catch {
+        if (form.isConnected) progress.textContent = '루트를 만들지 못했어요. 다시 시도해 주세요.';
+      } finally {
+        controls.forEach(control => { control.disabled = false; });
+      }
+    };
+    showMultiDayResults();
+  }
+
+  function openMultiDay() {
+    state.multiDay.returnView = state.view;
+    nav('multiday');
+  }
+
+  function showMultiDayResults() {
+    const trip = state.multiDay;
+    const host = $('#trip-results');
+    if (!trip.days.length) {
+      host.replaceChildren();
+      return;
+    }
+    host.innerHTML = `<h2>날짜별 추천 루트</h2>
+      <div class="saved-list">${trip.days.map(({date,route},index) => `<section class="card">
+        <h3>${index + 1}일차 · ${esc(date)}</h3>
+        ${route ? `<p>${esc(trip.anchor.name)} 왕복 · ${route.rows.length}곳${route.districtName ? '' : ' · ' + (route.estimated ? '예상 ' : '') + esc(hhmm(route.endArrival)) + ' 도착'}</p>
+          ${route.districtName ? `<p class="notice warn">${esc(route.districtName)} 주변 방문 일정이에요. 출발·도착 거점과 이 권역 사이에 편도 ${route.transferMinutes}분씩 비워뒀어요. 이동 수단과 소요시간은 출발 전에 확인해 주세요.</p>`
+            : route.estimated ? '<p class="notice warn">이동 시간은 추정치예요. 출발 전에 실제 경로를 확인해 주세요.</p>' : ''}
+          <ol>${route.rows.map(row => `<li>${esc(hhmm(row.minute))} · <strong>${esc(entryLabel(row))}</strong> · ${esc(categoryName(getPlace(row.placeId)?.category))}${row.result?.kind === 'ok' ? '' : ' · ' + esc(row.result?.title || '운영시간 확인 필요')}</li>`).join('')}</ol>`
+          : '<p>이날은 다른 날짜와 겹치지 않으면서 시간과 이동 조건에 맞는 장소를 찾지 못했어요. 빈 계획표를 열어 직접 채울 수 있어요.</p>'}
+      </section>`).join('')}</div>
+      <div class="modal-actions"><button type="button" class="btn btn-primary" id="save-trip-days">날짜별 계획표 저장</button></div>`;
+    $('#save-trip-days').onclick = saveTripDays;
+  }
+
+  function saveTripDays() {
+    const trip = state.multiDay;
+    const tripId = 'trip-' + (globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2));
+    const anchor = trip.anchor;
+    const selected = [...trip.days];
+    const plans = selected.map(({date,route},index) => ({
+      id:tripId + '-' + (index + 1), tripId, tripDay:index + 1, tripCount:selected.length,
+      title:activeRegion.name + ' ' + (selected.length - 1) + '박 ' + selected.length + '일 · ' + (index + 1) + '일차',
+      date, start:trip.start, end:trip.end, savedAt:new Date().toISOString(), origin:anchor.id, destination:anchor.id,
+      customOrigin:anchor.id === 'custom' ? anchor : null, customDestination:anchor.id === 'custom' ? anchor : null,
+      theme:'balanced', mealTimes:[], solo:false, pending:[],
+      entries:Object.fromEntries((route?.rows || []).map(row => [row.minute, {
+        placeId:row.placeId, duration:row.duration,
+        memo:route.districtName ? '역·숙소와 방문 권역 사이 교통 확인 필요' : route.estimated ? '실제 이동 경로 확인 필요' : ''
+      }]))
+    }));
+    const write = () => {
+      const next = [...plans,...load(STORAGE_SAVED,state.saved)];
+      if (!save(STORAGE_SAVED,next)) return;
+      state.saved = next;
+      state.draft = structuredClone(plans[0]);
+      persistDraft();
+      closeModal();
+      nav('plan');
+      toast('날짜별 계획표를 이 기기에 저장했습니다.');
+    };
+    openModal('<h2>날짜별 계획표를 저장할까요?</h2><p>저장 후 1일차를 엽니다. 현재 계획의 편집 내용을 보관하려면 먼저 기존 계획을 저장해 주세요.</p><div class="modal-actions"><button type="button" class="btn btn-outline" data-close>취소</button><button type="button" class="btn btn-primary" id="confirm-trip-save">저장하고 열기</button></div>',
+      () => { $('#confirm-trip-save').onclick = write; });
+  }
+
+  function canAddTripEntry(draft,entry) {
+    if (!draft.tripId) return true;
+    const other = tripDays.conflict(load(STORAGE_SAVED,state.saved),draft,entry,getPlace);
+    if (!other) return true;
+    toast(entryLabel(entry) + '은(는) 이미 ' + other.tripDay + '일차에 있어요.');
+    return false;
+  }
+
+  function mountTripDayNavigation(draft) {
+    if (!draft.tripId) return;
+    $('#plan-date').readOnly = true;
+    const siblings = state.saved.filter(plan => plan.tripId === draft.tripId).sort((a,b) => a.tripDay - b.tripDay);
+    $('.planner-page .page-head').insertAdjacentHTML('afterend', `<nav class="card" aria-label="여행 날짜">
+      <p><strong>${esc(draft.tripDay)}일차</strong> · ${esc(draft.date)} · ${esc(draft.tripCount - 1)}박 ${esc(draft.tripCount)}일</p>
+      <div class="top-actions">${siblings.map(plan => `<button type="button" class="btn btn-outline btn-sm" data-trip-plan="${esc(plan.id)}" ${plan.id === draft.id ? 'disabled aria-current="date"' : ''}>${esc(plan.tripDay)}일차</button>`).join('')}</div>
+      <p class="small">다른 날짜를 열면 현재 날짜의 편집 내용이 먼저 저장돼요.</p></nav>`);
+    document.querySelectorAll('[data-trip-plan]').forEach(button => {
+      button.onclick = () => {
+        if (!savePlan()) return;
+        const next = state.saved.find(plan => plan.id === button.dataset.tripPlan);
+        if (!next) return;
+        state.draft = structuredClone(next);
+        persistDraft();
+        nav('plan');
+      };
+    });
+  }
+
   function routeLegText(row) {
     const leg=row.busLeg || row;
     if(leg.mode==='bus') {
@@ -2799,7 +3011,7 @@
       openModal('<h2>보류 상태로 둘까요?</h2><p><strong>' + esc(entryLabel(entry)) + '</strong> · 추천 ' + esc(hhmm(minute)) + '</p><p>' + reason + ' 기존 계획은 유지하고, 보류 목록에서 빈 시각을 정할 수 있습니다.</p><div class="modal-actions"><button class="btn btn-outline" data-close>취소</button><button class="btn btn-primary" id="hold-route-stop">보류에 담기</button></div>', () => { $('#hold-route-stop').onclick=() => holdRouteStop(minute,entry,state.route.date); });
       return;
     }
-    confirmPlaceReservation([getPlace(entry.placeId)], () => { d.entries[minute]=entry; persistDraft(); toast(entryLabel(entry) + '을(를) ' + hhmm(minute) + ' 계획표에 넣었습니다.'); });
+    confirmPlaceReservation([getPlace(entry.placeId)], () => { if (!canAddTripEntry(d,entry)) return; d.entries[minute]=entry; persistDraft(); toast(entryLabel(entry) + '을(를) ' + hhmm(minute) + ' 계획표에 넣었습니다.'); });
   }
   function openThemeStopPicker(stop) {
     const place=getPlace(stop?.placeId);
@@ -2836,7 +3048,7 @@
     if (minute < toMin(d.start) || minute+item.entry.duration > end) return toast('계획표의 시작·종료 시각 안으로 정해 주세요.');
     if (planConflict(minute,item.entry)) return toast('기존 일정과 시간이 겹칩니다. 빈 시각을 선택해 주세요.');
     if (evaluate(item.entry,minute,d.date).kind === 'bad') return toast('선택한 날짜·시각에는 방문이 어려운 장소입니다. 다른 시각을 골라 주세요.');
-    confirmPlaceReservation([getPlace(item.entry.placeId)], () => { d.entries[minute]=item.entry; d.pending.splice(index,1); persistDraft(); renderPlan(); toast('보류 장소를 계획표에 넣었습니다.'); });
+    confirmPlaceReservation([getPlace(item.entry.placeId)], () => { if (!canAddTripEntry(d,item.entry)) return; d.entries[minute]=item.entry; d.pending.splice(index,1); persistDraft(); renderPlan(); toast('보류 장소를 계획표에 넣었습니다.'); });
   }
     function importThemeRoutePlan(route) {
       const places=route.stops.map(stop=>getPlace(stop.placeId));
