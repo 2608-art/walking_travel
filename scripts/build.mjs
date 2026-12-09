@@ -13,6 +13,7 @@ fs.cpSync('public',path.join(output,'client'),{recursive:true});
 const data=JSON.parse(fs.readFileSync('public/places.json','utf8')).places;
 data.push(...JSON.parse(fs.readFileSync('public/gangneung-places.json','utf8')).places);
 data.push(...JSON.parse(fs.readFileSync('public/gyeongju-places.json','utf8')).places);
+data.push(...JSON.parse(fs.readFileSync('public/pohang-places.json','utf8')).places);
 data.push({id:'station',lat:34.7914,lon:126.3859});
 data.push({id:'gangneung-station',lat:37.7641331,lon:128.8997106});
 data.push({id:'gyeongju-station',lat:35.7983772522824,lon:129.138999419567});
