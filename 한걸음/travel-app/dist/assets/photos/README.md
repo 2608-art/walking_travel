@@ -265,3 +265,25 @@ Wikimedia Commons 등의 원본과 저작자·라이선스를 대조했다. 화�
 | j173 바이닐바이브 | `gyeongju-vinylvibe-official.jpg` · 2026 실제 턴테이블·음료 | 경주시청 | [1월 관광 글](https://www.gyeongju.go.kr/tour_bak/page.do?mnu_uid=4186) · [공공누리 제1유형](https://www.kogl.or.kr/info/license.do) |
 
 위 4개는 원본 이미지로 저장하고 시각적으로 피사체를 확인했다. 화면의 사진 출처 링크에 저작자·이용 조건을 표시하며, 과거 메뉴 모습은 현재 모습으로 보장하지 않는다. 나머지 신규 34곳은 기존 허가 사진을 카페·음식 주제 예시로 연결했다. 전체 경주 176곳 중 실제 사진 41곳·명시적 예시 135곳이다. 투핸즈·로머스 등 추가 사진 후보는 조사 JSON에 남아 있으며 이번 화면에 연결하지 않았다.
+
+## 대전·포항 지역 대표 일러스트 (2026-12-09)
+
+- [대전 대표 일러스트](../../daejeon-card.webp)는 기존 강릉·경주 카드의 표현을 참고해 ImageGen으로 제작했다. 대전역과 한빛탑, 엑스포다리를 한 화면에 구성한 상징 이미지다.
+- [포항 대표 일러스트](../../pohang-card.webp)는 같은 방식으로 영일대 해상누각과 영일만을 그렸다. 두 이미지는 소개 화면에서 일러스트로 표기한다.
+
+<details>
+<summary>ImageGen 제작 프롬프트</summary>
+
+**대전**
+
+```text
+Use case: illustration-story. Create an original landscape 3:2 destination illustration for the Daejeon card and banner of a Korean walking-travel web app. Images 1 (Gangneung) and 2 (Gyeongju) are style references only, not content to preserve. Match their detailed, softly painterly Korean travel-postcard look, golden-orange dusk, deep blue distance, warmly lit architecture, warm foliage, and subtle depth. In one continuous symbolic city panorama, place Daejeon railway station’s broad modern glass-fronted entrance and urban plaza in the near middle distance, with a recognizably modern Daejeon Expo Hanbit Tower (slim light-colored column with a compact round observation crown) across a softly reflective waterside and a suggestion of the curved twin-arch Expo Bridge. The station and tower are landmarks in a deliberately composed city illustration, with no implication that they share this real viewpoint. Arrange the main motifs centrally in the middle band so both a wide hero crop and a short near-square mobile crop retain landmarks. Trees and quiet paths naturally frame the scene, with no foreground people. Match the project’s existing sunset city imagery as a sibling asset. Edge-to-edge artwork only, without type, lettering, signs, labels, watermarks, borders, or app UI.
+```
+
+**포항**
+
+```text
+Use case: illustration-story. Original wide 3:2 destination artwork for Pohang in a Korean walking-travel web app. Images 1 (Gangneung) and 2 (Gyeongju) are style references only. Match their detailed painterly travel-postcard art direction, golden dusk, deep ultramarine sea, warm reflections, traditional Korean architectural detailing, and lush natural framing. Depict Pohang's Yeongildae beach and its recognizable two-story traditional Korean sea pavilion on pillars out in the shallow water, connected to shore by a straight pedestrian pier. The bay curves along a quiet sandy beach and low city skyline, with small lights just beginning to glow. Include a softly textured dusk sky, sea pine at the edge, and the broad calm water of Yeongil Bay. Keep the pavilion and pier around the middle band, visible in both the wide banner and closer mobile card crop. Grounded symbolic destination illustration with the sea pavilion as the unmistakable focus. Edge-to-edge image, no people in focus, no text, no logos, no borders, no watermarks, no app UI.
+```
+
+</details>

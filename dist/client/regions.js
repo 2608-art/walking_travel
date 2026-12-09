@@ -33,9 +33,23 @@ window.HangeoreumRegions = Object.freeze({
     lodgingsFile: './gyeongju-lodgings.json?v=1', featuredIds: ['j3','j1','j2','j17'], themeCount: 8, dataChecked: '2026-10-06'
   }),
   daejeon: Object.freeze({
-    id: 'daejeon', name: '대전', province: '대전광역시', mapOnly: true,
+    id: 'daejeon', name: '대전', province: '대전광역시',
     center: [36.332647, 127.435758],
     station: {id: 'daejeon-station', name: '대전역 1번 출구', lat: 36.332647, lon: 127.435758},
-    teaser: '대전역 주변부터 살펴봐요', dataChecked: '2026-12-09'
+    image: './daejeon-card.webp', imageAlt: '노을에 물든 대전역과 한빛탑, 엑스포다리를 함께 그린 일러스트',
+    imageLabel: '대전 상징 일러스트', teaser: '대전역에서 원도심으로',
+    introTitle: '대전 뚜벅이 여행', introLine: '골목과 큰길을 지도에서 살펴봐요.',
+    description: '대전역 주변에서 시작해 가 보고 싶은 곳을 지도에서 찾아보세요.',
+    tags: ['원도심', '도심 산책'], homeIcon: 'location', dataChecked: '2026-12-09'
+  }),
+  pohang: Object.freeze({
+    id: 'pohang', name: '포항', province: '경상북도',
+    center: [36.0716052, 129.3419282],
+    station: {id: 'pohang-station', name: '포항역', lat: 36.0716052, lon: 129.3419282},
+    image: './pohang-card.webp', imageAlt: '노을에 물든 포항 영일대 해상누각과 영일만을 그린 일러스트',
+    imageLabel: '포항 상징 일러스트', teaser: '영일만을 품은 항구 도시',
+    introTitle: '포항 뚜벅이 여행', introLine: '포항역에서 바닷가까지 지도로 살펴봐요.',
+    description: '포항역 주변에서 시작해 가 보고 싶은 해안과 시내를 지도에서 찾아보세요.',
+    tags: ['바다', '해안 산책'], dataChecked: '2026-12-09'
   })
 });
