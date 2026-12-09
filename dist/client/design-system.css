@@ -539,6 +539,32 @@ small, .small { font-size: var(--type-caption); line-height: 1.65; color: var(--
 .lodging-dialog-head { margin-bottom: 12px; }
 .lodging-dialog-head h2 { margin: 0; }
 .lodging-account p { margin: 0; overflow-wrap: anywhere; }
+.lodging-map-panel { margin-top: 16px; }
+.lodging-map-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.lodging-map-head h3 { margin: 0; }
+.lodging-map {
+  height: clamp(190px, 32dvh, 260px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--green-soft);
+}
+.lodging-map-pin {
+  background: var(--mint-dark);
+  border: 3px solid white;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px #19251a80;
+}
+.lodging-map-link {
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--mint-dark);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.lodging-map-link strong { text-decoration: underline; text-underline-offset: 3px; }
 .lodging-list { display: grid; gap: 8px; padding: 0; margin: 14px 0; list-style: none; }
 .lodging-list li { border-bottom: 1px solid var(--line); padding: 8px 0; }
 .lodging-list small { display: block; color: var(--muted); }
