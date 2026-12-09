@@ -621,7 +621,7 @@
       window.addEventListener('resize',positionPlaceQuickPopover);window.addEventListener('scroll',positionPlaceQuickPopover,true);placeQuickPopoverListeners=true;
     }
   }
-  function placeQuickInfoButton(p) { return '<button type="button" class="place-quick-info-trigger" data-place-quick-info="'+esc(p.id)+'" aria-haspopup="dialog" aria-controls="place-quick-info-popover" aria-expanded="false">상세정보</button>'; }
+  function placeQuickInfoButton(p) { return getPlace(p.id) ? '<button type="button" class="place-quick-info-trigger" data-place-quick-info="'+esc(p.id)+'" aria-haspopup="dialog" aria-controls="place-quick-info-popover" aria-expanded="false">상세정보</button>' : ''; }
   function wirePlaceQuickInfo(root=document) { root.querySelectorAll('[data-place-quick-info]').forEach(button=>button.onclick=()=>openPlaceQuickInfo(button)); }
   function destinationPlaceCard(p) { return '<article class="discovery-card"><button type="button" class="discovery-card-image" data-open-place="'+esc(p.id)+'" aria-label="'+esc(displayPlaceName(p))+' 자세히 보기">'+placeVisual(p)+'</button><div class="discovery-card-heading"><button type="button" class="discovery-card-title" data-open-place="'+esc(p.id)+'"><strong>'+esc(displayPlaceName(p))+'</strong></button>'+placeQuickInfoButton(p)+'</div><small>'+esc(categoryName(p.category))+'</small>'+reservationCardHtml(p)+'</article>'; }
   function renderDestination() {
@@ -984,7 +984,7 @@
     form.setAttribute('role', 'dialog');
     form.setAttribute('aria-label', place.name + ' 계획표 추가');
     form.tabIndex = -1;
-    form.innerHTML = '<strong class="map-quick-add-name" title="잡아서 창 이동">' + esc(place.name) + '</strong>' +
+    form.innerHTML = '<div class="map-quick-add-heading"><strong class="map-quick-add-name" title="잡아서 창 이동">' + esc(place.name) + '</strong>' + placeQuickInfoButton(place) + '</div>' +
       '<label for="map-quick-time">방문 시각</label><input id="map-quick-time" type="time" required step="60" class="text-field" value="' + esc(suggestedTime) + '">' +
       '<label for="map-quick-duration">체류시간 (분)</label><input id="map-quick-duration" type="number" min="1" step="1" required inputmode="numeric" class="text-field" value="' + esc(duration) + '">' +
       '<div class="map-quick-transparency"><label for="map-quick-transparency">투명도 <output for="map-quick-transparency">' + mapQuickTransparency + '%</output></label><input id="map-quick-transparency" type="range" min="0" max="30" step="5" value="' + mapQuickTransparency + '" aria-valuetext="' + mapQuickTransparency + '% 투명"></div>' +
@@ -999,6 +999,8 @@
     };
     document.body.appendChild(form);
     mapQuickForm = form;
+    const quickInfoTrigger=form.querySelector('[data-place-quick-info]');
+    if(quickInfoTrigger)quickInfoTrigger.onclick=(event)=>{event.stopPropagation();openPlaceQuickInfo(quickInfoTrigger);};
     if (mapQuickPosition) positionMapQuickAdd(form, mapQuickPosition.left, mapQuickPosition.top);
     mapQuickResizeHandler = () => { if (mapQuickPosition) positionMapQuickAdd(form, mapQuickPosition.left, mapQuickPosition.top); };
     window.addEventListener('resize', mapQuickResizeHandler);
